@@ -8,9 +8,12 @@ Work in progress. All data is synthetic; the rules are exercise rules only.
 |---|---|
 | Data models, SQLite store, seed/reset | Done |
 | Rule checker, ranking, tests | Done |
-| Agent tools, model adapters, Level 1 agent | Not started |
-| API, Level 2, approval and apply | Not started |
-| Failure handling, scenarios, reports | Not started |
+| Tools, scripted and real model adapters, Level 1 agent | Done (scripted tests only) |
+| API: create, read, approve, apply, health | Done |
+| Level 2: planner, reviewer, coordinator | Done (scripted tests only) |
+| Approval, atomic apply, idempotency, restart | Done |
+| Real-model runs | NOT RUN |
+| Scenario reports, CI, other documents | Not started |
 
 ## Run
 
@@ -26,7 +29,95 @@ uv run python -m skynet.cli seed
 uv run pytest
 ```
 
+## API
+
+```powershell
+uv run python -m skynet.cli serve
+```
+
+Interactive docs are at `http://127.0.0.1:8000/docs`. Tokens are the synthetic
+ones in `data/identities.json`.
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/v1/runs -H "Authorization: Bearer dispatcher-a-token" -H "Idempotency-Key: demo-1" -H "Content-Type: application/json" -d '{\"level\":1,\"disruption_id\":\"D1\"}'
+```
+
+### Level 2: plan, review, approve, apply
+
+Start a run with `"level":2`, then read it until the state is
+`awaiting_approval`. Copy `result.proposal_hash` and
+`result.proposal_snapshot_revision` into these (replace `RUN_ID` and `HASH`):
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/v1/runs/RUN_ID/approve -H "Authorization: Bearer dispatcher-a-token" -H "Content-Type: application/json" -d '{\"proposal_hash\":\"HASH\",\"expected_snapshot_revision\":1}'
+```
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/v1/runs/RUN_ID/apply -H "Authorization: Bearer dispatcher-a-token" -H "Idempotency-Key: apply-1" -H "Content-Type: application/json" -d '{\"proposal_hash\":\"HASH\",\"expected_snapshot_revision\":1}'
+```
+
+Add `"decision":"reject"` to the approve body to reject instead.
+
+## Real model
+
+Set the variables in `.env.example` in your shell, then:
+
+```powershell
+uv run python -m skynet.cli run
+```
+
+```powershell
+uv run python -m skynet.cli run --level 2
+```
+
+Without them the command reports NOT RUN, and API runs fail with
+`MODEL_NOT_CONFIGURED`.
+
+## Level 1 behaviour
+
+- **Clock:** the CLI and server start at the fixture time (1 Dec 2026 10:30 IST)
+  and run at real speed. `--real-time` uses the system clock, which is what a
+  production service would do.
+- **Run states:** `completed` is added for a successful Level 1 run, which never
+  awaits approval.
+- **Budgets:** every model attempt and every requested tool call counts, including
+  rejected ones. The server's final recheck is bound by the deadline but is not
+  counted as an agent tool call.
+- **Restart:** unfinished runs are marked `failed` / `INTERRUPTED_BY_RESTART`.
+  This assumes one server process per database.
+- **Timeouts:** the model HTTP timeout applies per network phase; a reply that
+  arrives after the planning deadline is discarded.
+
+## Level 2 behaviour
+
+- **Roles:** planner (has the read-only tools) and reviewer (no tools) have
+  separate prompts and separate conversations. The coordinator is plain code.
+- **Handoffs:** the reviewer must echo run, proposal ID and hash, revision,
+  school and base, and cite known evidence. Anything else is not routed.
+- **Reviewer limits:** `revise` and `reject` both send the proposal back, at most
+  twice. An `accept` of a plan with rule violations is overridden.
+- **Proposals:** immutable and versioned. The hash is SHA-256 of the proposal as
+  JSON with sorted keys, changes sorted by flight, times in +05:30.
+- **Approval:** bound to the actor, hash and revisions; expires after 10 minutes.
+  The same dispatcher must apply. Approval is idempotent while it is valid.
+- **Apply:** weather is re-read within 5 seconds, then all rules run again under
+  the database write lock. Roster, revision, idempotency record and audit commit
+  together or not at all. A stale proposal returns 409 and needs a new run.
+- **Weather age:** the fixture observation (10:25) is too old after 10:40, even
+  if an approval is still valid. The run result shows this as `apply_before`.
+  Restart the server and reseed before a demo.
+- **One recovery per disruption:** after an apply, new runs for it are blocked.
+
 ## Layout
+
+- `skynet/agent.py`: Level 1 loop, prompt and final recheck
+- `skynet/coordinator.py`: Level 2 planner, reviewer and gate
+- `skynet/proposals.py`: proposal and review contracts
+- `skynet/approval.py`: approval and atomic apply
+- `skynet/tools.py`: the four read-only tools
+- `skynet/llm.py`: scripted and OpenAI-compatible model adapters
+- `skynet/budget.py`: shared limits and retries
+- `skynet/api.py`, `skynet/runs.py`: HTTP API and durable run state
 
 - `skynet/rules.py`: deterministic operating rules and objective
 - `skynet/store.py`: scoped reads, seeding, maintenance writer

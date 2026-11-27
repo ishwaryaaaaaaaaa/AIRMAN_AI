@@ -14,6 +14,7 @@ from skynet.models import (
     Objective,
     PlanInput,
     Policy,
+    Scope,
     Snapshot,
     ValidationResult,
     Violation,
@@ -44,7 +45,7 @@ def validate(
 ) -> ValidationResult:
     report = _Report()
     _check_revisions(report, plan, snapshot, weather)
-    _check_weather_current(report, policy, snapshot, weather, now)
+    _check_weather_current(report, policy, snapshot.scope, weather, now)
     changes = _check_change_set(report, plan, snapshot, affected)
 
     # The final roster is the current one with the proposed changes merged in.
@@ -128,16 +129,22 @@ def _check_revisions(report, plan, snapshot, weather) -> None:
         )
 
 
-def _check_weather_current(report, policy, snapshot, weather, now) -> None:
+def weather_problems(
+    policy: Policy, scope: Scope, weather: Weather | None, now: datetime
+) -> tuple[Violation, ...]:
+    """Reasons this evidence cannot be treated as current clear weather."""
+    report = _Report()
+    _check_weather_current(report, policy, scope, weather, now)
+    return tuple(report.violations)
+
+
+def _check_weather_current(report, policy, scope, weather, now) -> None:
     # Checked even for all-deferred plans: unknown evidence blocks readiness.
     if weather is None:
         report.add(Code.WEATHER_UNKNOWN, "no usable weather evidence")
         return
     wid = weather.evidence_id
-    if (weather.school_id, weather.base_id) != (
-        snapshot.scope.school_id,
-        snapshot.scope.base_id,
-    ):
+    if (weather.school_id, weather.base_id) != (scope.school_id, scope.base_id):
         report.add(Code.WEATHER_SCOPE, "weather belongs to another scope", wid)
     if weather.status != "clear":
         report.add(Code.WEATHER_NOT_CLEAR, f"status is {weather.status!r}", wid)

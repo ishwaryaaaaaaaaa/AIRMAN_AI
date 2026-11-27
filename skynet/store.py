@@ -50,7 +50,18 @@ def seed(conn: sqlite3.Connection, data_dir: Path = DATA_DIR) -> None:
     policy = Policy.model_validate(_load("policies.json", data_dir))
 
     with transaction(conn, write=True):
-        for table in ("records", "scopes", "policy"):
+        for table in (
+            "records",
+            "scopes",
+            "policy",
+            "runs",
+            "run_events",
+            "idempotency",
+            "proposals",
+            "handoffs",
+            "approvals",
+            "applied",
+        ):
             conn.execute(f"DELETE FROM {table}")
         conn.execute("INSERT INTO policy VALUES (1, ?)", (policy.model_dump_json(),))
 
@@ -134,6 +145,40 @@ def read_disruption(
     return None
 
 
+def write_flight(
+    conn: sqlite3.Connection, scope: Scope, flight_id: str, fields: dict
+) -> None:
+    """Used by apply, inside its write transaction."""
+    where = (scope.school_id, scope.base_id, "flights", flight_id)
+    row = conn.execute(
+        "SELECT version, body FROM records "
+        "WHERE school_id = ? AND base_id = ? AND kind = ? AND id = ?",
+        where,
+    ).fetchone()
+    version = row["version"] + 1
+    body = json.dumps(json.loads(row["body"]) | fields | {"version": version})
+    Flight.model_validate_json(body)
+    conn.execute(
+        "UPDATE records SET version = ?, body = ? "
+        "WHERE school_id = ? AND base_id = ? AND kind = ? AND id = ?",
+        (version, body, *where),
+    )
+
+
+def bump_revision(conn: sqlite3.Connection, scope: Scope) -> int:
+    """Every roster or evidence writer calls this inside its write transaction."""
+    where = (scope.school_id, scope.base_id)
+    conn.execute(
+        "UPDATE scopes SET snapshot_revision = snapshot_revision + 1 "
+        "WHERE school_id = ? AND base_id = ?",
+        where,
+    )
+    return conn.execute(
+        "SELECT snapshot_revision FROM scopes WHERE school_id = ? AND base_id = ?",
+        where,
+    ).fetchone()[0]
+
+
 def update_record(
     conn: sqlite3.Connection, scope: Scope, kind: str, key: str, **fields: Any
 ) -> int:
@@ -161,12 +206,4 @@ def update_record(
             "WHERE school_id = ? AND base_id = ? AND kind = ? AND id = ?",
             (version, json.dumps(body), *where),
         )
-        conn.execute(
-            "UPDATE scopes SET snapshot_revision = snapshot_revision + 1 "
-            "WHERE school_id = ? AND base_id = ?",
-            where[:2],
-        )
-        return conn.execute(
-            "SELECT snapshot_revision FROM scopes WHERE school_id = ? AND base_id = ?",
-            where[:2],
-        ).fetchone()[0]
+        return bump_revision(conn, scope)
