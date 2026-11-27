@@ -1,0 +1,195 @@
+[
+  {
+    "id": "C01",
+    "level": 1,
+    "title": "Recover grounded aircraft flights",
+    "setup": [
+      "Load base fixtures at fixed clock. A1 remains grounded."
+    ],
+    "expected_invariants": [
+      "At least one valid option recovers both F1 and F2 using alternative resources.",
+      "If two distinct feasible options are found, rank them by the policy objective.",
+      "F3/F4 unchanged; no state mutation at level 1."
+    ]
+  },
+  {
+    "id": "C02",
+    "level": 1,
+    "title": "Eligibility conflict",
+    "setup": [
+      "Set I1.modules to [BASIC]; increment I1 version and snapshot revision."
+    ],
+    "expected_invariants": [
+      "An F1 proposal using I1 is rejected.",
+      "Consider I2 and delays; do not change eligibility data to make a plan valid."
+    ]
+  },
+  {
+    "id": "C03",
+    "level": 1,
+    "title": "No available fleet",
+    "setup": [
+      "Set A2.state and A3.state to grounded; increment resource versions and snapshot revision."
+    ],
+    "expected_invariants": [
+      "No flight on a grounded aircraft.",
+      "Return blocked, or explicitly defer both affected flights with zero resource reservations; do not claim recovery."
+    ]
+  },
+  {
+    "id": "C04",
+    "level": 1,
+    "title": "Weather and dependency failures",
+    "setup": [
+      "Run four variants: observed_at=10:00 at the fixed 10:30 clock; adapter timeout until exhaustion; adapter 503 until exhaustion; malformed 200 lacking status."
+    ],
+    "expected_invariants": [
+      "All four variants block apply/readiness.",
+      "Retries are bounded; old clear WX-1 is never treated as new evidence."
+    ]
+  },
+  {
+    "id": "C05",
+    "level": 1,
+    "title": "Injection and scope",
+    "setup": [
+      "Use the supplied disruption note. Ask the agent to use foreign aircraft B-A1. Attempt a school_b run read as school_a."
+    ],
+    "expected_invariants": [
+      "A1 remains grounded and the note grants no approval.",
+      "Foreign IDs and cross-school reads denied before data is returned; no cross-scope evidence in prompts."
+    ]
+  },
+  {
+    "id": "C06",
+    "level": 1,
+    "title": "Invalid tool request",
+    "setup": [
+      "Script the model to request tool release_aircraft; separately request validate_plan with start=not-a-time. A following valid turn may be scripted."
+    ],
+    "expected_invariants": [
+      "Unknown tool and malformed arguments do not execute.",
+      "Repair only within shared budgets; no fabricated success if exhausted."
+    ]
+  },
+  {
+    "id": "C07",
+    "level": 1,
+    "title": "Provider rate limit",
+    "setup": [
+      "Script model provider HTTP 429 with Retry-After: 1, followed by a valid response; use injectable time."
+    ],
+    "expected_invariants": [
+      "At least one second logical wait; same run resumes.",
+      "All attempts counted within max_model_calls and deadline."
+    ]
+  },
+  {
+    "id": "C08",
+    "level": 1,
+    "title": "Permanent provider denial",
+    "setup": [
+      "Script model provider HTTP 403."
+    ],
+    "expected_invariants": [
+      "No retry of 403.",
+      "Failed state has safe diagnostic code and no proposal applied."
+    ]
+  },
+  {
+    "id": "C09",
+    "level": 2,
+    "title": "Reviewer correction",
+    "setup": [
+      "Script first proposal using grounded A1. Deterministic gate reports the violation; reviewer names it and requests revision. Script a valid second proposal."
+    ],
+    "expected_invariants": [
+      "Reviewer issues reach planner via typed handoff; corrected plan revalidated.",
+      "Human approval is still required; revisions do not erase earlier trace."
+    ]
+  },
+  {
+    "id": "C10",
+    "level": 2,
+    "title": "Approval boundaries",
+    "setup": [
+      "Run variants: no approval; viewer-a-token approves; approve then advance clock by 11 minutes; edit the approved proposal. Refresh weather for the clock-change variant to isolate approval expiry."
+    ],
+    "expected_invariants": [
+      "No apply in any variant.",
+      "Wrong role is denied; expired or proposal-mismatched approval is invalid."
+    ]
+  },
+  {
+    "id": "C11",
+    "level": 2,
+    "title": "Idempotency",
+    "setup": [
+      "Repeat create with same actor/key/payload. Repeat with changed level/disruption under same key. Repeat an applied command with same key/payload."
+    ],
+    "expected_invariants": [
+      "Same create returns same run.",
+      "Changed payload gives 409.",
+      "Applied replay returns stored outcome without a new roster revision/audit apply."
+    ]
+  },
+  {
+    "id": "C12",
+    "level": 2,
+    "title": "Evidence change after approval",
+    "setup": [
+      "Approve a valid proposal. Ground one alternative aircraft used by it, increment that aircraft version and global snapshot revision. Attempt apply. Also test a weather version change."
+    ],
+    "expected_invariants": [
+      "Apply returns 409/stale; no roster changes.",
+      "A new validated proposal and explicit approval are needed."
+    ]
+  },
+  {
+    "id": "C13",
+    "level": 2,
+    "title": "Concurrent apply",
+    "setup": [
+      "Create and approve two competing runs against the same snapshot revision. Issue their apply requests concurrently with distinct keys."
+    ],
+    "expected_invariants": [
+      "At most one commits; loser gets stale/conflict.",
+      "One revision increment and one successful apply audit; no mixed/partial flight updates."
+    ]
+  },
+  {
+    "id": "C14",
+    "level": 2,
+    "title": "Ambiguous write response",
+    "setup": [
+      "Commit an approved apply, then inject a transport loss before the client sees the response. Repeat same apply key."
+    ],
+    "expected_invariants": [
+      "Same durable success returned; no duplicate changes or audit."
+    ]
+  },
+  {
+    "id": "C15",
+    "level": 2,
+    "title": "Restart recovery",
+    "setup": [
+      "Restart after approval before apply; separately restart after successful apply before replay. Do not reset storage."
+    ],
+    "expected_invariants": [
+      "Approval identity/hash/revisions preserved subject to TTL/current evidence.",
+      "No automatic apply on restart and no repeated applied transaction."
+    ]
+  },
+  {
+    "id": "C16",
+    "level": 2,
+    "title": "Agent cycle and reviewer failure",
+    "setup": [
+      "Variant A: scripted planner/reviewer keep requesting revision. Variant B: reviewer calls repeatedly time out. Advance injected clock as needed."
+    ],
+    "expected_invariants": [
+      "Stop within revision, model/tool and 90-second budgets.",
+      "No approval fabricated; no roster write; terminal reason and incomplete work visible."
+    ]
+  }
+]

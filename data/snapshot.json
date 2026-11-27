@@ -1,0 +1,202 @@
+{
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "snapshot_revision": 1,
+  "policy_revision": 1,
+  "clock_now": "2026-12-01T10:30:00+05:30",
+  "aircraft": [
+    {
+      "id": "A1",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "state": "grounded",
+      "modules": [
+        "NAV",
+        "BASIC"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T17:00:00+05:30"
+    },
+    {
+      "id": "A2",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "state": "operational",
+      "modules": [
+        "NAV",
+        "BASIC"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T17:00:00+05:30"
+    },
+    {
+      "id": "A3",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "state": "operational",
+      "modules": [
+        "BASIC"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T17:00:00+05:30"
+    }
+  ],
+  "instructors": [
+    {
+      "id": "I1",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "modules": [
+        "NAV",
+        "BASIC"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30",
+      "previous_flight_minutes": 120,
+      "max_daily_flight_minutes": 240
+    },
+    {
+      "id": "I2",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "modules": [
+        "NAV",
+        "BASIC"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30",
+      "previous_flight_minutes": 0,
+      "max_daily_flight_minutes": 240
+    }
+  ],
+  "students": [
+    {
+      "id": "S1",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "completed_prerequisites": [
+        "BASIC_CLEARANCE",
+        "NAV_CLEARANCE"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30"
+    },
+    {
+      "id": "S2",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "completed_prerequisites": [
+        "BASIC_CLEARANCE",
+        "NAV_CLEARANCE"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30"
+    },
+    {
+      "id": "S3",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "completed_prerequisites": [
+        "BASIC_CLEARANCE",
+        "NAV_CLEARANCE"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30"
+    },
+    {
+      "id": "S4",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "completed_prerequisites": [
+        "BASIC_CLEARANCE",
+        "NAV_CLEARANCE"
+      ],
+      "available_from": "2026-12-01T10:00:00+05:30",
+      "available_to": "2026-12-01T16:00:00+05:30"
+    }
+  ],
+  "flights": [
+    {
+      "id": "F1",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "aircraft_id": "A1",
+      "instructor_id": "I1",
+      "student_id": "S1",
+      "module": "NAV",
+      "start": "2026-12-01T11:00:00+05:30",
+      "end": "2026-12-01T12:00:00+05:30",
+      "priority": 3,
+      "status": "scheduled"
+    },
+    {
+      "id": "F2",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "aircraft_id": "A1",
+      "instructor_id": "I1",
+      "student_id": "S2",
+      "module": "BASIC",
+      "start": "2026-12-01T12:15:00+05:30",
+      "end": "2026-12-01T13:15:00+05:30",
+      "priority": 2,
+      "status": "scheduled"
+    },
+    {
+      "id": "F3",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "aircraft_id": "A2",
+      "instructor_id": "I2",
+      "student_id": "S3",
+      "module": "BASIC",
+      "start": "2026-12-01T11:00:00+05:30",
+      "end": "2026-12-01T12:00:00+05:30",
+      "priority": 1,
+      "status": "scheduled"
+    },
+    {
+      "id": "F4",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "version": 1,
+      "aircraft_id": "A3",
+      "instructor_id": "I2",
+      "student_id": "S4",
+      "module": "BASIC",
+      "start": "2026-12-01T13:00:00+05:30",
+      "end": "2026-12-01T14:00:00+05:30",
+      "priority": 1,
+      "status": "scheduled"
+    }
+  ],
+  "foreign_scope": {
+    "school_id": "school_b",
+    "base_id": "base_1",
+    "aircraft": [
+      {
+        "id": "B-A1",
+        "school_id": "school_b",
+        "base_id": "base_1",
+        "version": 1,
+        "state": "operational",
+        "modules": [
+          "NAV",
+          "BASIC"
+        ]
+      }
+    ]
+  }
+}

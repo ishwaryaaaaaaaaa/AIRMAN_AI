@@ -1,0 +1,2 @@
+# Fixture bytes must match data/manifest.json hashes.
+data/*.json -text

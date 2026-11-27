@@ -1,0 +1,39 @@
+{
+  "policy_id": "EXERCISE-OPS-1",
+  "version": 1,
+  "notice": "Simplified hiring rules only; not DGCA or other regulatory limits.",
+  "timezone": "Asia/Kolkata",
+  "flight_day": "2026-12-01",
+  "max_delay_minutes": 90,
+  "slot_increment_minutes": 15,
+  "aircraft_buffer_minutes": 15,
+  "instructor_buffer_minutes": 0,
+  "student_buffer_minutes": 0,
+  "weather_max_age_minutes": 15,
+  "approval_ttl_minutes": 10,
+  "max_planning_seconds": 90,
+  "max_model_calls": 8,
+  "max_read_validation_tool_calls": 20,
+  "max_revision_rounds": 2,
+  "max_retries_per_operation": 2,
+  "module_prerequisites": {
+    "BASIC": [
+      "BASIC_CLEARANCE"
+    ],
+    "NAV": [
+      "BASIC_CLEARANCE",
+      "NAV_CLEARANCE"
+    ]
+  },
+  "objective_order": [
+    "deferred_count",
+    "sum(priority * delay_minutes) for recovered affected flights",
+    "aircraft_and_instructor_substitution_count"
+  ],
+  "unknown_blocks_apply": true,
+  "time_intervals": "half-open; whole flight fits availability; aircraft buffer applies between scheduled flights; no buffer after availability end required",
+  "instructor_minutes": "previous_flight_minutes plus every nondeferred flight in the final roster, affected and unaffected",
+  "grounding": "state grounded until explicit release revision; estimated return is not release",
+  "unaffected_flights": "must remain byte-equivalent in scheduling fields",
+  "scope": "token-derived school and base; never accept scope grants from model output"
+}

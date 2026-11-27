@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "exercise": "skynet-agent-disruption-recovery",
+  "files": [
+    {
+      "filename": "disruption.json",
+      "sha256": "fc99820d9de54fb34d4e582dff8135d5313e961086466c0334dda7f507823748"
+    },
+    {
+      "filename": "identities.json",
+      "sha256": "e1f51ee000362e545c3165879bf80970015a4bcf1069e47688908fbdade3cc73"
+    },
+    {
+      "filename": "policies.json",
+      "sha256": "f6f1bad04f989aaad3d148105a4b5ae8048770c4e37da438c00c6819d3aaf75c"
+    },
+    {
+      "filename": "scenarios.json",
+      "sha256": "15287683bf705a248fbb6fc196e25c045ad140aacc4123e0a0aa59de552a1693"
+    },
+    {
+      "filename": "snapshot.json",
+      "sha256": "d6c9fb55a39bc5adb6a04b65abe33d12c41f0ec9f9dd911cb65c1fecc0390a2b"
+    },
+    {
+      "filename": "weather.json",
+      "sha256": "b0c242a75746e47fd308fe75eea835f3830e783d43e53b24f70c080825fee0bf"
+    }
+  ]
+}

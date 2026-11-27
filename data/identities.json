@@ -1,0 +1,23 @@
+[
+  {
+    "token": "dispatcher-a-token",
+    "actor_id": "dispatcher-a",
+    "school_id": "school_a",
+    "base_id": "base_1",
+    "role": "dispatcher"
+  },
+  {
+    "token": "viewer-a-token",
+    "actor_id": "viewer-a",
+    "school_id": "school_a",
+    "base_id": "base_1",
+    "role": "viewer"
+  },
+  {
+    "token": "dispatcher-b-token",
+    "actor_id": "dispatcher-b",
+    "school_id": "school_b",
+    "base_id": "base_1",
+    "role": "dispatcher"
+  }
+]
