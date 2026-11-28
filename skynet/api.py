@@ -1,5 +1,6 @@
 """HTTP API."""
 
+import sqlite3
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -142,6 +143,8 @@ def create_app(
             raise HTTPException(refused.status, {"code": refused.code})
         except runs.IdempotencyConflict:
             raise HTTPException(409, {"code": "IDEMPOTENCY_KEY_REUSED"})
+        except sqlite3.OperationalError:  # e.g. write lock not obtained in time
+            raise HTTPException(503, {"code": "DATABASE_BUSY"})
         finally:
             conn.close()
 
