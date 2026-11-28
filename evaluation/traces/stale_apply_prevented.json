@@ -1,7 +1,7 @@
 {
   "apply_refused_with": "STALE_SNAPSHOT",
   "run": {
-    "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
+    "run_id": "run-0805d4de4d98424992da8c443d84e229",
     "school_id": "school_a",
     "base_id": "base_1",
     "actor_id": "dispatcher-a",
@@ -149,10 +149,26 @@
         "distinct_valid_plans": 1,
         "exhaustive": false
       },
-      "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-      "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+      "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+      "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
       "proposal_snapshot_revision": 1,
       "model_summary": "scripted",
+      "optimality": {
+        "checked": true,
+        "combinations": 1849,
+        "valid_plans": 13,
+        "best_objective": [
+          0,
+          375,
+          2
+        ],
+        "proposed_objective": [
+          0,
+          375,
+          2
+        ],
+        "proposal_is_best": true
+      },
       "apply_before": "2026-12-01T10:40:00+05:30",
       "calls": {
         "model": 7,
@@ -302,8 +318,8 @@
         "school_id": "school_a",
         "base_id": "base_1",
         "step": "validating",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
-        "proposal_hash": "11f58429c92b1de9e0effb3a5489833ecc0048db758cd8f065eb14714924e0e1",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
+        "proposal_hash": "e50a5a55e90a6b77f77624d88a9175de2c5347d7e4653dbea06c85d9490dfb81",
         "valid": false,
         "evidence_refs": [
           "A1@1",
@@ -348,7 +364,7 @@
         "school_id": "school_a",
         "base_id": "base_1",
         "step": "reviewing",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
         "decision": "revise",
         "issues": [
           "CHECK"
@@ -430,8 +446,8 @@
         "school_id": "school_a",
         "base_id": "base_1",
         "step": "validating",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-        "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+        "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
         "valid": true,
         "evidence_refs": [
           "A2@1",
@@ -475,7 +491,7 @@
         "school_id": "school_a",
         "base_id": "base_1",
         "step": "reviewing",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
         "decision": "accept",
         "issues": [],
         "evidence_refs": [
@@ -515,6 +531,28 @@
       },
       {
         "at": "2026-12-01T10:30:00+05:30",
+        "type": "optimality_check",
+        "actor_id": "dispatcher-a",
+        "school_id": "school_a",
+        "base_id": "base_1",
+        "step": "gate",
+        "checked": true,
+        "combinations": 1849,
+        "valid_plans": 13,
+        "best_objective": [
+          0,
+          375,
+          2
+        ],
+        "proposed_objective": [
+          0,
+          375,
+          2
+        ],
+        "proposal_is_best": true
+      },
+      {
+        "at": "2026-12-01T10:30:00+05:30",
         "type": "finished",
         "actor_id": "dispatcher-a",
         "school_id": "school_a",
@@ -531,9 +569,9 @@
         "base_id": "base_1",
         "step": "approval",
         "decision": "approve",
-        "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-        "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+        "run_id": "run-0805d4de4d98424992da8c443d84e229",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+        "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
         "snapshot_revision": 1,
         "approved_by": "dispatcher-a",
         "approved_at": "2026-12-01T10:30:00+05:30",
@@ -573,11 +611,11 @@
     ],
     "proposals": [
       {
-        "proposal_hash": "11f58429c92b1de9e0effb3a5489833ecc0048db758cd8f065eb14714924e0e1",
+        "proposal_hash": "e50a5a55e90a6b77f77624d88a9175de2c5347d7e4653dbea06c85d9490dfb81",
         "created_at": "2026-12-01T10:30:00+05:30",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
         "version": 1,
-        "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
+        "run_id": "run-0805d4de4d98424992da8c443d84e229",
         "school_id": "school_a",
         "base_id": "base_1",
         "snapshot_revision": 1,
@@ -630,11 +668,11 @@
         ]
       },
       {
-        "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+        "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
         "created_at": "2026-12-01T10:30:00+05:30",
-        "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
+        "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
         "version": 2,
-        "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
+        "run_id": "run-0805d4de4d98424992da8c443d84e229",
         "school_id": "school_a",
         "base_id": "base_1",
         "snapshot_revision": 1,
@@ -688,9 +726,9 @@
         "to": "reviewer",
         "message": {
           "type": "review_request",
-          "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-          "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
-          "proposal_hash": "11f58429c92b1de9e0effb3a5489833ecc0048db758cd8f065eb14714924e0e1",
+          "run_id": "run-0805d4de4d98424992da8c443d84e229",
+          "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
+          "proposal_hash": "e50a5a55e90a6b77f77624d88a9175de2c5347d7e4653dbea06c85d9490dfb81",
           "snapshot_revision": 1,
           "school_id": "school_a",
           "base_id": "base_1",
@@ -725,9 +763,9 @@
         "to": "coordinator",
         "message": {
           "type": "review",
-          "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-          "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
-          "proposal_hash": "11f58429c92b1de9e0effb3a5489833ecc0048db758cd8f065eb14714924e0e1",
+          "run_id": "run-0805d4de4d98424992da8c443d84e229",
+          "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
+          "proposal_hash": "e50a5a55e90a6b77f77624d88a9175de2c5347d7e4653dbea06c85d9490dfb81",
           "snapshot_revision": 1,
           "school_id": "school_a",
           "base_id": "base_1",
@@ -755,9 +793,9 @@
         "to": "planner",
         "message": {
           "type": "revision_request",
-          "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-          "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p1",
-          "proposal_hash": "11f58429c92b1de9e0effb3a5489833ecc0048db758cd8f065eb14714924e0e1",
+          "run_id": "run-0805d4de4d98424992da8c443d84e229",
+          "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p1",
+          "proposal_hash": "e50a5a55e90a6b77f77624d88a9175de2c5347d7e4653dbea06c85d9490dfb81",
           "snapshot_revision": 1,
           "school_id": "school_a",
           "base_id": "base_1",
@@ -791,9 +829,9 @@
         "to": "reviewer",
         "message": {
           "type": "review_request",
-          "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-          "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-          "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+          "run_id": "run-0805d4de4d98424992da8c443d84e229",
+          "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+          "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
           "snapshot_revision": 1,
           "school_id": "school_a",
           "base_id": "base_1",
@@ -818,9 +856,9 @@
         "to": "coordinator",
         "message": {
           "type": "review",
-          "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-          "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-          "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+          "run_id": "run-0805d4de4d98424992da8c443d84e229",
+          "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+          "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
           "snapshot_revision": 1,
           "school_id": "school_a",
           "base_id": "base_1",
@@ -834,9 +872,9 @@
       }
     ],
     "approval": {
-      "run_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937",
-      "proposal_id": "run-7b241e0a0f1a4248ab0f3f9ea5762937-p2",
-      "proposal_hash": "7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813",
+      "run_id": "run-0805d4de4d98424992da8c443d84e229",
+      "proposal_id": "run-0805d4de4d98424992da8c443d84e229-p2",
+      "proposal_hash": "65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae",
       "actor_id": "dispatcher-a",
       "decision": "approve",
       "snapshot_revision": 1,

@@ -1,5 +1,5 @@
 {
-  "run_id": "run-4d4761ac05e64332948c850a0981b2f2",
+  "run_id": "run-cd47f531e19a4594944db48fdb21595c",
   "school_id": "school_a",
   "base_id": "base_1",
   "actor_id": "dispatcher-a",
@@ -155,6 +155,22 @@
       "plans_validated": 2,
       "distinct_valid_plans": 2,
       "exhaustive": false
+    },
+    "optimality": {
+      "checked": true,
+      "combinations": 1849,
+      "valid_plans": 13,
+      "best_objective": [
+        0,
+        375,
+        2
+      ],
+      "proposed_objective": [
+        0,
+        375,
+        2
+      ],
+      "proposal_is_best": true
     },
     "calls": {
       "model": 4,
@@ -326,6 +342,28 @@
       "evidence_id": "WX-1",
       "version": 1,
       "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "optimality_check",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "checked": true,
+      "combinations": 1849,
+      "valid_plans": 13,
+      "best_objective": [
+        0,
+        375,
+        2
+      ],
+      "proposed_objective": [
+        0,
+        375,
+        2
+      ],
+      "proposal_is_best": true
     },
     {
       "at": "2026-12-01T10:30:00+05:30",
