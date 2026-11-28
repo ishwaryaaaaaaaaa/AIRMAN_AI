@@ -10,12 +10,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import BEST_F1, BEST_F2, SCHOOL_A, at, move
-from skynet import approval, coordinator, db, proposals, runs, store
+from skynet import approval, coordinator, db, proposals, rules, runs, store
 from skynet.api import create_app
 from skynet.budget import ProviderError
 from skynet.clock import FIXTURE_NOW, FixedClock
 from skynet.identity import load_identities
 from skynet.llm import ModelReply, ScriptedModel, ToolCall
+from skynet.models import PlanInput
 from skynet.tools import DbWeatherSource
 
 DISPATCHER = load_identities()["dispatcher-a-token"]
@@ -640,3 +641,41 @@ def test_level_2_through_the_api(world, tmp_path):
         )
         assert applied.json()["revision_after"] == 2
         assert client.get(path, headers=headers).json()["state"] == "applied"
+
+
+def test_provider_rejected_tool_call_is_repaired_within_budget(world):
+    rejected = ProviderError("http", 400, code="tool_use_failed")
+    run, planner, _ = plan_run(
+        world, [rejected] + good_plan(world), [rejected, review("accept")]
+    )
+    assert run["state"] == "awaiting_approval"
+    assert run["result"]["calls"]["model"] == 6  # rejected attempts still count
+    assert "tool schema" in planner.seen[1][-1]["content"]
+
+
+def test_omitted_status_means_scheduled_and_still_needs_every_field(world):
+    arguments = json.loads(world.plan(BEST_F1, BEST_F2).model_dump_json())
+    for change in arguments["changes"]:
+        del change["status"]
+    del arguments["changes"][1]["aircraft_id"]
+    result = PlanInput.model_validate_json(json.dumps(arguments))
+    assert [c.status for c in result.changes] == ["scheduled", "scheduled"]
+    codes = {v.code.value for v in rules.validate(result, **world.inputs()).violations}
+    assert "MISSING_FIELD" in codes
+
+
+def test_planner_can_submit_through_the_tool(world):
+    def hand_in(plan_id):
+        arguments = json.dumps({"proposal_plan_id": plan_id, "summary": "s"})
+        return ModelReply(
+            tool_calls=(ToolCall("s1", "submit_proposal", arguments),)
+        )
+
+    run, planner, _ = plan_run(
+        world,
+        [read(), validate(world, BEST_F1, BEST_F2), hand_in("plan-9"), hand_in("plan-1")],
+        [review("accept")],
+    )
+    assert run["state"] == "awaiting_approval"
+    assert "plan_id from validate_plan" in planner.seen[3][-1]["content"]
+    assert run["result"]["calls"]["tool"] == 3  # submitting is not a read tool

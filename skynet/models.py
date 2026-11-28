@@ -122,7 +122,9 @@ class Snapshot(Record):
 
 class FlightChange(Record):
     flight_id: str
-    status: Literal["scheduled", "deferred"]
+    # Models often omit this for a moved flight. Deferral must still be explicit,
+    # and a scheduled change must still name its time and resources.
+    status: Literal["scheduled", "deferred"] = "scheduled"
     start: AwareDatetime | None = None
     end: AwareDatetime | None = None
     aircraft_id: str | None = None

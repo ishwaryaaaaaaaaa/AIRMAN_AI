@@ -52,6 +52,31 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
 }
 
 
+def parameters(model: type[BaseModel]) -> dict:
+    """The model's JSON schema without titles, to save tokens."""
+
+    def strip(node):
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items() if k != "title"}
+        return [strip(v) for v in node] if isinstance(node, list) else node
+
+    return strip(model.model_json_schema())
+
+
+# The policy fields a planner needs; the checker always uses the full record.
+PLANNING_POLICY = {
+    "policy_id",
+    "version",
+    "max_delay_minutes",
+    "slot_increment_minutes",
+    "aircraft_buffer_minutes",
+    "instructor_buffer_minutes",
+    "student_buffer_minutes",
+    "weather_max_age_minutes",
+    "module_prerequisites",
+}
+
+
 def tool_specs() -> list[dict]:
     return [
         {
@@ -59,7 +84,7 @@ def tool_specs() -> list[dict]:
             "function": {
                 "name": name,
                 "description": description,
-                "parameters": model.model_json_schema(),
+                "parameters": parameters(model),
             },
         }
         for name, (model, description) in TOOLS.items()
@@ -177,9 +202,16 @@ class ToolRunner:
         disruption = store.read_disruption(self.conn, self.scope, self.disruption_id)
         event = disruption.model_dump(mode="json")
         event["untrusted_note"] = event.pop("note")
+        # Scope is stated once, not on every record.
+        scoped = {"school_id", "base_id"}
+        for key in scoped:
+            del event[key]
+        groups = ("aircraft", "instructors", "students", "flights")
         return {
-            "snapshot": snapshot.model_dump(mode="json"),
-            "policy": policy.model_dump(mode="json"),
+            "snapshot": snapshot.model_dump(
+                mode="json", exclude={g: {"__all__": scoped} for g in groups}
+            ),
+            "policy": policy.model_dump(mode="json", include=PLANNING_POLICY),
             "disruption": event,
         }
 
