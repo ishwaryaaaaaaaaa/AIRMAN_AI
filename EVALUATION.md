@@ -197,10 +197,47 @@ What this does and does not show:
   during these runs were invalid.
 - No run created an approval or changed the roster.
 
+## Varied situations (real model)
+
+14 variations of the roster, `skynet/cases.py`, `gemini-3.5-flash-lite`,
+`reasoning_effort=low`, Level 2, one run each, 30 s apart. The best outcome for
+each was found by brute force. The model never sees the case name or answer.
+Data: `evaluation/cases/gemini-3.5-flash-lite/level2/`.
+
+```powershell
+uv run python -m skynet.cases
+```
+
+```powershell
+uv run python -m skynet.cases --real
+```
+
+| Result | Count | Cases |
+|---|---|---|
+| Best plan | 6 | base, i1-no-nav, a2-arrives-late, s1-student-late, s2-student-absent, f2-most-important |
+| Correctly blocked | 3 | no-aircraft, i1-out-of-hours, weather-storm |
+| Valid but not best | 4 | a3-also-grounded, a2-leaves-early, i1-one-hour-left, weather-closes-early |
+| Did not finish | 1 | three-flights-hit: two provider timeouts, 90 s deadline |
+
+- No run ended with a plan that breaks a rule.
+- **The reviewer accepted all four weaker plans.** It sees only the plans the
+  planner tried, and did not find better ones itself. In `a3-also-grounded` the
+  planner checked one plan, deferred F1 although both flights could fly, and the
+  reviewer called the deferral correct.
+- The brute-force check flagged all four to the dispatcher.
+- In the other three weaker cases only one flight can be saved. The model kept
+  F1 (higher priority, 75 min late), scoring (1, 225, 1). The objective prefers
+  flying F2 on time and dropping F1, (1, 0, 1), because delay is counted only
+  for flights that fly. This follows the stated order; whether an operator wants
+  it is worth asking.
+- `three-flights-hit` says nothing about planning ability. It is also above the
+  brute-force limit used during a run, so its answer comes from the offline key.
+- One run per case on one small model: results may differ on a repeat.
+
 ## Known gaps in the evaluation
 
-- No measurement of reviewer quality (for example, how many planted flaws a
-  live reviewer catches).
+- Reviewer quality is barely measured: only the four cases above, where it
+  caught none of the weaker plans.
 - Concurrency is tested with two threads and separate connections in one
   process, not two server processes.
 - Crash safety rests on SQLite transactions; the rollback test raises inside

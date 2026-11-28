@@ -1,4 +1,4 @@
-# Dispatcher report: run-0805d4de4d98424992da8c443d84e229
+# Dispatcher report: run-b3a75512da5d4963a608764b8644a7fd
 
 Synthetic data and exercise rules only. Nothing has been changed yet.
 
@@ -27,7 +27,7 @@ Brute-force check: no better plan exists under the rules (1,849 combinations tri
 
 ## To approve
 
-- Proposal hash: `65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae`
+- Proposal hash: `13bbbad69c1d42317b893e1d930d34f9c2f57df758c50067920b7c03e0422e16`
 - Expected snapshot revision: 1
 - Evidence: A2@1, D1@1, EXERCISE-OPS-1@1, F1@1, F2@1, I1@1, S1@1, S2@1, WX-1@1
 - Approval lasts 10 minutes and only the approving dispatcher can apply it.

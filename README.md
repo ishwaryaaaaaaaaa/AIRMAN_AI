@@ -154,4 +154,6 @@ computer only and has no login.
 - `skynet/store.py`: scoped reads, seeding, maintenance writer
 - `skynet/optimality.py`: brute-force "is this the best?" check, shown to the
   dispatcher and hidden from agents
+- `skynet/cases.py`: varied situations with brute-force answers (see
+  EVALUATION.md)
 - `data/`: supplied fixtures, byte-identical to `data/manifest.json`
