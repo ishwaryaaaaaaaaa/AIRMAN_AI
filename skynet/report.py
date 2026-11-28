@@ -57,6 +57,7 @@ def dispatcher_report(conn: sqlite3.Connection, scope: Scope, run_id: str) -> st
         f"Substitutions: {substitutions}.",
         f"Proposal versions: {len(history['proposals'])}. "
         f"Search was not exhaustive ({result['search']['plans_validated']} plans checked).",
+        _best_line(result.get("optimality")),
         "",
         "## Unresolved risks",
         "",
@@ -102,6 +103,19 @@ def _risks(proposal: dict, result: dict) -> list[str]:
     )
     risks.append("The grounded aircraft has no release; do not plan on its return.")
     return risks
+
+
+def _best_line(found: dict | None) -> str:
+    if not found or not found["checked"]:
+        return "Brute-force check: not checked, so a better plan may exist."
+    tried = f"{found['combinations']:,} combinations tried"
+    if found["proposal_is_best"]:
+        return f"Brute-force check: no better plan exists under the rules ({tried})."
+    best = tuple(found["best_objective"])
+    return (
+        f"Brute-force check: **a better plan exists**, scoring {best} "
+        f"(deferred, weighted delay, substitutions; {tried})."
+    )
 
 
 def _time(value) -> str:

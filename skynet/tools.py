@@ -10,7 +10,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from skynet import rules, runs, store
+from skynet import optimality, rules, runs, store
 from skynet.budget import Budget, ProviderError, Stop
 from skynet.models import PlanInput, Scope, ValidationResult, Weather
 
@@ -214,6 +214,23 @@ class ToolRunner:
             "policy": policy.model_dump(mode="json", include=PLANNING_POLICY),
             "disruption": event,
         }
+
+    def optimality(self, objective: tuple[int, int, int]) -> dict:
+        """For the dispatcher only, after the agent has finished. Not a tool."""
+        disruption = store.read_disruption(self.conn, self.scope, self.disruption_id)
+        try:
+            result = optimality.check(
+                objective,
+                snapshot=store.read_snapshot(self.conn, self.scope),
+                policy=store.read_policy(self.conn),
+                weather=self.weather,
+                affected=disruption.affected_flight_ids,
+                now=self.budget.clock.now(),
+            )
+        except Exception as error:  # informational: never fail the run over it
+            result = {"checked": False, "reason": type(error).__name__}
+        self.log("optimality_check", **result)
+        return result
 
     def validate(self, plan: PlanInput) -> ValidationResult:
         disruption = store.read_disruption(self.conn, self.scope, self.disruption_id)
