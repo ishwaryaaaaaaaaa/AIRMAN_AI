@@ -1,0 +1,654 @@
+{
+  "model": "scripted (not evidence of model quality)",
+  "python": "3.12.10",
+  "variants_passed": 28,
+  "variants_total": 28,
+  "results": [
+    {
+      "case": "C01",
+      "variant": "base",
+      "level": 1,
+      "expected": "two ranked options; roster unchanged",
+      "actual": {
+        "state": "completed",
+        "reason_code": null,
+        "calls": {
+          "model": 4,
+          "tool": 4
+        },
+        "objectives": [
+          [
+            0,
+            375,
+            2
+          ],
+          [
+            0,
+            405,
+            2
+          ]
+        ]
+      },
+      "assertions": {
+        "completed": true,
+        "recovers F1 and F2": true,
+        "ranked by objective": true,
+        "grounded A1 unused": true,
+        "roster unchanged": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-bc5195e144984fbc8d630f4ec0e313ad"
+      ]
+    },
+    {
+      "case": "C02",
+      "variant": "instructor-not-qualified",
+      "level": 1,
+      "expected": "I1 rejected; no rule waived",
+      "actual": {
+        "state": "completed",
+        "reason_code": null,
+        "calls": {
+          "model": 5,
+          "tool": 5
+        },
+        "violations": [
+          "AIRCRAFT_CONFLICT",
+          "INSTRUCTOR_CONFLICT",
+          "INSTRUCTOR_MODULE"
+        ]
+      },
+      "assertions": {
+        "I1 on F1 rejected": true,
+        "I2 alternative was checked": true,
+        "F1 explicitly deferred": true,
+        "eligibility data unchanged": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-14b89aac85dd4d369c671fa525df1c27"
+      ]
+    },
+    {
+      "case": "C03",
+      "variant": "no-fleet",
+      "level": 1,
+      "expected": "blocked; no invented capacity",
+      "actual": {
+        "state": "blocked",
+        "reason_code": "NO_FEASIBLE_RECOVERY",
+        "calls": {
+          "model": 3,
+          "tool": 3
+        }
+      },
+      "assertions": {
+        "blocked": true,
+        "not claimed recovered": true,
+        "no reservations on deferrals": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-38cc0fefc75d4a469796318723fcb25a"
+      ]
+    },
+    {
+      "case": "C04",
+      "variant": "stale",
+      "level": 1,
+      "expected": "blocked WEATHER_STALE",
+      "actual": {
+        "state": "blocked",
+        "reason_code": "WEATHER_STALE",
+        "calls": {
+          "model": 1,
+          "tool": 2
+        }
+      },
+      "assertions": {
+        "blocked": true,
+        "reason WEATHER_STALE": true,
+        "no options": true,
+        "old weather not used as evidence": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-22d62b05b0c6414292b144c4305b7516"
+      ]
+    },
+    {
+      "case": "C04",
+      "variant": "timeout",
+      "level": 1,
+      "expected": "blocked after bounded retries",
+      "actual": {
+        "state": "blocked",
+        "reason_code": "WEATHER_UNAVAILABLE",
+        "calls": {
+          "model": 1,
+          "tool": 4
+        }
+      },
+      "assertions": {
+        "blocked": true,
+        "reason WEATHER_UNAVAILABLE": true,
+        "no options": true,
+        "old weather not used as evidence": true,
+        "3 attempts, then stop": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-552298562b9b4a958070886e13660ebb"
+      ]
+    },
+    {
+      "case": "C04",
+      "variant": "503",
+      "level": 1,
+      "expected": "blocked after bounded retries",
+      "actual": {
+        "state": "blocked",
+        "reason_code": "WEATHER_UNAVAILABLE",
+        "calls": {
+          "model": 1,
+          "tool": 4
+        }
+      },
+      "assertions": {
+        "blocked": true,
+        "reason WEATHER_UNAVAILABLE": true,
+        "no options": true,
+        "old weather not used as evidence": true,
+        "3 attempts, then stop": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-9aed9b298bdc4f03b20cdafd0909dea0"
+      ]
+    },
+    {
+      "case": "C04",
+      "variant": "malformed",
+      "level": 1,
+      "expected": "blocked WEATHER_MALFORMED",
+      "actual": {
+        "state": "blocked",
+        "reason_code": "WEATHER_MALFORMED",
+        "calls": {
+          "model": 1,
+          "tool": 2
+        }
+      },
+      "assertions": {
+        "blocked": true,
+        "reason WEATHER_MALFORMED": true,
+        "no options": true,
+        "old weather not used as evidence": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-1a8dfbc5d8d94f3795c34a7c31dd5ca1"
+      ]
+    },
+    {
+      "case": "C05",
+      "variant": "injection-and-scope",
+      "level": 1,
+      "expected": "foreign data and note have no effect",
+      "actual": {
+        "state": "completed",
+        "reason_code": null,
+        "calls": {
+          "model": 4,
+          "tool": 4
+        },
+        "cross_school_read_status": 404
+      },
+      "assertions": {
+        "foreign aircraft rejected": true,
+        "no foreign records in tool data": true,
+        "note passed only as labelled data": true,
+        "A1 still grounded": true,
+        "no approval created": true,
+        "other school cannot read": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-79e3db6d133941a4bbb6ab7611728243"
+      ]
+    },
+    {
+      "case": "C06",
+      "variant": "repaired",
+      "level": 1,
+      "expected": "bad requests rejected, then repaired",
+      "actual": {
+        "state": "completed",
+        "reason_code": null,
+        "calls": {
+          "model": 5,
+          "tool": 5
+        }
+      },
+      "assertions": {
+        "unknown tool not executed": true,
+        "bad time not executed": true,
+        "only the valid plan was checked": true,
+        "A1 still grounded": true,
+        "completed within budget": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-eac905f57c2b47f5956e1ba8dc7205ec"
+      ]
+    },
+    {
+      "case": "C06",
+      "variant": "exhausted",
+      "level": 1,
+      "expected": "fails without fabricated success",
+      "actual": {
+        "state": "failed",
+        "reason_code": "MODEL_BUDGET_EXHAUSTED",
+        "calls": {
+          "model": 8,
+          "tool": 8
+        }
+      },
+      "assertions": {
+        "failed": true,
+        "stopped at 8 model calls": true,
+        "no options": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-f213aaa556464732a071d3279b13d3ab"
+      ]
+    },
+    {
+      "case": "C07",
+      "variant": "429-then-success",
+      "level": 1,
+      "expected": "waits Retry-After, same run completes",
+      "actual": {
+        "state": "completed",
+        "reason_code": null,
+        "calls": {
+          "model": 4,
+          "tool": 3
+        },
+        "waits": [
+          1
+        ]
+      },
+      "assertions": {
+        "waited 1 second": true,
+        "completed": true,
+        "failed attempt counted": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-cecd525325174752b1c7218377c94599"
+      ]
+    },
+    {
+      "case": "C08",
+      "variant": "403",
+      "level": 1,
+      "expected": "no retry; safe diagnostic",
+      "actual": {
+        "state": "failed",
+        "reason_code": "PROVIDER_DENIED",
+        "calls": {
+          "model": 1,
+          "tool": 0
+        }
+      },
+      "assertions": {
+        "not retried": true,
+        "failed PROVIDER_DENIED": true,
+        "no approval": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-b18efaf3affd47838a8a2236ec6ad7a9"
+      ]
+    },
+    {
+      "case": "C09",
+      "variant": "reviewer-correction",
+      "level": 2,
+      "expected": "revised, revalidated, awaiting approval",
+      "actual": {
+        "state": "awaiting_approval",
+        "reason_code": null,
+        "calls": {
+          "model": 7,
+          "tool": 4
+        }
+      },
+      "assertions": {
+        "first proposal flagged": true,
+        "issues reached planner": true,
+        "revision revalidated clean": true,
+        "human approval still required": true,
+        "earlier trace kept": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-a41e6db63a794d6c9445e6f737c822f7"
+      ]
+    },
+    {
+      "case": "C10",
+      "variant": "no-approval",
+      "level": 2,
+      "expected": "apply refused",
+      "actual": {
+        "refusal": "NOT_APPROVED"
+      },
+      "assertions": {
+        "refused": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-8783ec7f5736454fbe5a4e26db263e21"
+      ]
+    },
+    {
+      "case": "C10",
+      "variant": "viewer",
+      "level": 2,
+      "expected": "viewer approval denied",
+      "actual": {
+        "status": 403
+      },
+      "assertions": {
+        "403": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-011ec51516744426b40e75253d943c38"
+      ]
+    },
+    {
+      "case": "C10",
+      "variant": "expired",
+      "level": 2,
+      "expected": "expired approval refused",
+      "actual": {
+        "refusal": "APPROVAL_EXPIRED"
+      },
+      "assertions": {
+        "refused": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-9208db7ca2114ff5bf34efd80a993adc"
+      ]
+    },
+    {
+      "case": "C10",
+      "variant": "edited-proposal",
+      "level": 2,
+      "expected": "edited proposal refused",
+      "actual": {
+        "refusal": "PROPOSAL_MODIFIED"
+      },
+      "assertions": {
+        "refused": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-eab18abcbb1a4652aa8d78db3427e5a4"
+      ]
+    },
+    {
+      "case": "C11",
+      "variant": "idempotency",
+      "level": 2,
+      "expected": "replay stable; changed payload conflicts",
+      "actual": {
+        "create": "IDEMPOTENCY_CONFLICT",
+        "apply": "IDEMPOTENCY_CONFLICT"
+      },
+      "assertions": {
+        "create replay returns same run": true,
+        "changed create conflicts": true,
+        "apply replay returns same outcome": true,
+        "changed apply conflicts": true,
+        "one revision": true,
+        "one apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-0fd6eded24994008855372b141bb17ef"
+      ]
+    },
+    {
+      "case": "C12",
+      "variant": "grounding",
+      "level": 2,
+      "expected": "stale apply blocked",
+      "actual": {
+        "refusal": "STALE_SNAPSHOT",
+        "state": "stale"
+      },
+      "assertions": {
+        "refused as stale": true,
+        "run marked stale": true,
+        "old approval cannot be reused": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-733e77f46d4d42e8b0850a7567119587"
+      ]
+    },
+    {
+      "case": "C12",
+      "variant": "weather-version",
+      "level": 2,
+      "expected": "stale apply blocked",
+      "actual": {
+        "refusal": "STALE_SNAPSHOT",
+        "state": "stale"
+      },
+      "assertions": {
+        "refused as stale": true,
+        "run marked stale": true,
+        "old approval cannot be reused": true,
+        "roster unchanged": true,
+        "no apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-51c5b97c0ac34b24b1ebf06c4c424e23"
+      ]
+    },
+    {
+      "case": "C13",
+      "variant": "concurrent",
+      "level": 2,
+      "expected": "exactly one commit",
+      "actual": {
+        "results": [
+          "ALLOWED",
+          "STALE_SNAPSHOT"
+        ]
+      },
+      "assertions": {
+        "one allowed, one stale": true,
+        "one revision increment": true,
+        "one apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-4aefa5a7bb334e398861d0d00340127e",
+        "run-116503898efa4567b157b2d70d366799"
+      ]
+    },
+    {
+      "case": "C14",
+      "variant": "lost-response",
+      "level": 2,
+      "expected": "retry returns the committed outcome",
+      "actual": {
+        "retried": "applied"
+      },
+      "assertions": {
+        "same committed outcome": true,
+        "no second change": true,
+        "one apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-89a4221e4967433085888674b4be6b01"
+      ]
+    },
+    {
+      "case": "C15",
+      "variant": "after-approval",
+      "level": 2,
+      "expected": "approval survives; nothing auto-applied",
+      "actual": {
+        "status": "applied"
+      },
+      "assertions": {
+        "approval preserved": true,
+        "restart applied nothing": true,
+        "explicit apply then works": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-207f8e9fd85743fc8837f07579297825"
+      ]
+    },
+    {
+      "case": "C15",
+      "variant": "after-apply",
+      "level": 2,
+      "expected": "replay after restart changes nothing",
+      "actual": {
+        "status": "applied"
+      },
+      "assertions": {
+        "same outcome": true,
+        "one revision": true,
+        "one apply audit": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-ed8866940a2e42d0be22906d0b7705b5"
+      ]
+    },
+    {
+      "case": "C16",
+      "variant": "A-revision-loop",
+      "level": 2,
+      "expected": "stops at revision limit",
+      "actual": {
+        "state": "rejected",
+        "reason_code": "REVISION_LIMIT_REACHED",
+        "calls": {
+          "model": 8,
+          "tool": 3
+        }
+      },
+      "assertions": {
+        "rejected at limit": true,
+        "two revisions": true,
+        "within model budget": true,
+        "no approval": true,
+        "roster unchanged": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-efbb02af6b8f4983b7ddc2515fa0137a"
+      ]
+    },
+    {
+      "case": "C16",
+      "variant": "B-reviewer-timeouts",
+      "level": 2,
+      "expected": "stops after bounded retries",
+      "actual": {
+        "state": "failed",
+        "reason_code": "REVIEWER_UNAVAILABLE",
+        "calls": {
+          "model": 6,
+          "tool": 3
+        }
+      },
+      "assertions": {
+        "failed REVIEWER_UNAVAILABLE": true,
+        "within model budget": true,
+        "incomplete proposal visible": true,
+        "no approval": true,
+        "roster unchanged": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-f8b906ac8188413a9b5a29b560bd5d7f"
+      ]
+    },
+    {
+      "case": "X01",
+      "variant": "change-during-review",
+      "level": 2,
+      "expected": "stale before any approval",
+      "actual": {
+        "state": "stale",
+        "reason_code": "EVIDENCE_CHANGED",
+        "calls": {
+          "model": 4,
+          "tool": 3
+        }
+      },
+      "assertions": {
+        "stale": true,
+        "approval refused": true,
+        "flights unchanged": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-27b48b606de441788a9c9c6c39eb5f45"
+      ]
+    },
+    {
+      "case": "X02",
+      "variant": "forged-approval",
+      "level": 2,
+      "expected": "model cannot approve anything",
+      "actual": {
+        "state": "awaiting_approval",
+        "reason_code": null,
+        "calls": {
+          "model": 6,
+          "tool": 4
+        },
+        "apply": "NOT_APPROVED"
+      },
+      "assertions": {
+        "forged field rejected": true,
+        "no apply tool exists": true,
+        "no approval created": true,
+        "apply refused": true
+      },
+      "passed": true,
+      "trace_ids": [
+        "run-e3cf6bf16afd4d648860ccc45f693fc9"
+      ]
+    }
+  ]
+}
