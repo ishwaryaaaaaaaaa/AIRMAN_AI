@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from conftest import SCHOOL_A
 from skynet import runs
+from skynet.agent import execute_run
 from skynet.api import create_app
 from skynet.budget import ProviderError
 from skynet.clock import FIXTURE_NOW, FixedClock
@@ -115,6 +116,54 @@ def test_real_adapter_omits_an_empty_tool_list():
 
     model_with(handler).complete([], [], 5)
     assert "tools" not in sent[0]
+
+
+def test_real_adapter_waits_for_token_allowance_before_asking_again():
+    waits = []
+    headers = {"x-ratelimit-remaining-tokens": "0", "x-ratelimit-limit-tokens": "6000"}
+    model = OpenAICompatibleModel(
+        base_url="http://model.test/v1",
+        model="m",
+        api_key="k",
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200, headers=headers, json={"choices": [{"message": {"content": "x"}}]}
+            )
+        ),
+        sleep=waits.append,
+    )
+    model.complete([], [], 60)
+    assert waits == []  # nothing is known before the first reply
+    model.complete([], [], 60)
+    assert 8 < waits[0] < 10  # about 900 tokens at 100 per second
+
+
+def test_provider_signature_is_returned_with_the_tool_call(world):
+    signature = {"google": {"thought_signature": "abc"}}
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        call = {
+            "id": "1",
+            "function": {"name": "read_snapshot", "arguments": "{}"},
+            "extra_content": signature,
+        }
+        message = {"tool_calls": [call]} if len(sent) == 1 else {"content": "x"}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    run_id, _ = runs.create_run(
+        world.conn,
+        scope=SCHOOL_A,
+        actor_id="dispatcher-a",
+        level=1,
+        disruption_id="D1",
+        key="sig",
+        now=FIXTURE_NOW,
+    )
+    execute_run(world.conn, run_id, SCHOOL_A, model=model_with(handler), clock=FixedClock())
+    echoed = sent[1]["messages"][2]["tool_calls"][0]
+    assert echoed["extra_content"] == signature
 
 
 def test_real_adapter_parses_tool_calls():
