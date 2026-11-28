@@ -283,7 +283,7 @@ def _audit(conn, run_id, at, who: Identity, kind: str, /, **fields) -> None:
         actor_id=who.actor_id,
         school_id=who.scope.school_id,
         base_id=who.scope.base_id,
-        **fields,
+        **({"step": kind} | fields),
     )
 
 
