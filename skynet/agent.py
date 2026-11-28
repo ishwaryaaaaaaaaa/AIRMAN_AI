@@ -355,6 +355,7 @@ def _gate(tools: ToolRunner, answer: FinalAnswer):
             }
         )
     report = report_for(tools, options, answer.summary)
+    report["optimality"] = tools.optimality(options[0]["objective"])
     if report["decision_status"] == "blocked":
         return "blocked", "NO_FEASIBLE_RECOVERY", report
     return "completed", None, report

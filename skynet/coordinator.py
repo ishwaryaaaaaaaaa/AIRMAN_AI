@@ -458,6 +458,7 @@ class _Coordinator:
             self.log("gate", valid=False, violations=[v.code for v in check.violations])
             return "stale", "EVIDENCE_CHANGED", self.report()
         result = self.report(proposal, digest)
+        result["optimality"] = self.tools.optimality(check.objective.as_tuple())
         if result["decision_status"] == "blocked":
             return "blocked", "NO_FEASIBLE_RECOVERY", result
         result["apply_before"] = self.weather_expiry()

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skynet Inspector</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1f29; --soft:#5d6675; --line:#dde1e8;
+          --good:#1a7f43; --bad:#b3261e; --btn:#1f4fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --card:#1b2029; --text:#e7e9ee; --soft:#9aa3b2; --line:#2e3542;
+            --good:#5fd08c; --bad:#ff8a80; --btn:#4b79e6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .soft { color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  select, button { font:inherit; padding:6px 10px; border-radius:7px; border:1px solid var(--line);
+                   background:var(--card); color:var(--text); }
+  button { cursor:pointer; }
+  button.main { background:var(--btn); border-color:var(--btn); color:#fff; }
+  button:disabled { opacity:.45; cursor:default; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); }
+  td.changed { font-weight:700; color:var(--btn); }
+  .scroll { overflow-x:auto; }
+  pre { white-space:pre-wrap; word-break:break-word; background:var(--bg); border-radius:7px;
+        padding:8px; margin:6px 0; font-size:12px; max-height:360px; overflow:auto; }
+  details.entry { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--c);
+                  border-radius:8px; padding:7px 10px; margin-top:6px; }
+  details.entry > summary { cursor:pointer; }
+  .tag { display:inline-block; min-width:92px; font-size:11px; font-weight:700; color:var(--c); text-transform:uppercase; }
+  .good { color:var(--good); font-weight:700; }
+  .bad { color:var(--bad); font-weight:700; }
+  .to_llm { --c:#7b4fd6; } .from_llm { --c:#c0479a; } .tool { --c:#0f8a8a; }
+  .code_check { --c:#b7791f; } .handoff { --c:#2f6fd6; } .state { --c:#4a8c3f; }
+  .human { --c:#d2502b; } .event { --c:#8a93a3; }
+  label.filter { border-left:4px solid var(--c); padding-left:5px; font-size:12px; }
+  .label { font-size:12px; color:var(--soft); margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Skynet Inspector</h1>
+  <div class="soft">Everything the backend does, in order. Click any line to see the full data. Uses its own temporary database.</div>
+
+  <div class="card">
+    <div class="row">
+      <select id="level" aria-label="Level">
+        <option value="2">Level 2: planner + reviewer + approval</option>
+        <option value="1">Level 1: one agent</option>
+      </select>
+      <select id="brain" aria-label="AI">
+        <option value="scripted">Fake AI (free, instant)</option>
+      </select>
+      <select id="scenario" aria-label="Scenario"></select>
+      <button class="main" id="start">Start run</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="approve" disabled>Approve</button>
+      <button id="apply" disabled>Apply</button>
+      <button id="reject" disabled>Reject</button>
+      <button id="ground_a2" disabled>Surprise: ground A2</button>
+      <span class="soft" id="status">Not started.</span>
+    </div>
+  </div>
+
+  <div class="card scroll">
+    <h2>Roster right now (changes in bold)</h2>
+    <table><thead><tr><th>Flight</th><th>Time</th><th>Aircraft</th><th>Instructor</th><th>Status</th></tr></thead>
+    <tbody id="roster"></tbody></table>
+  </div>
+
+  <div class="card" id="reportCard" hidden>
+    <h2>Dispatcher report</h2>
+    <pre id="report"></pre>
+  </div>
+
+  <div class="card">
+    <h2>Timeline</h2>
+    <div class="row" id="filters"></div>
+  </div>
+  <div id="timeline"></div>
+</main>
+
+<script>
+"use strict";
+// Model output is untrusted: it is only ever put on the page with textContent.
+const KINDS = { to_llm:"To AI", from_llm:"From AI", tool:"Tool", code_check:"Code check",
+                handoff:"Handoff", state:"Run state", human:"Human", event:"Audit log" };
+const hidden = new Set(["event"]);
+let session = 0, shown = 0, busy = false;
+const $ = (id) => document.getElementById(id);
+
+function make(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function pretty(value) {
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+function block(box, label, value) {
+  box.append(make("div", label, "label"), make("pre", pretty(value)));
+}
+
+function messages(box, list) {
+  for (const m of list) {
+    const calls = (m.tool_calls || []).map(c => c.function.name + " " + c.function.arguments).join("\n");
+    block(box, "role: " + m.role, [m.content, calls].filter(Boolean).join("\n"));
+  }
+}
+
+function folded(box, label, value) {
+  const inner = make("details");
+  inner.append(make("summary", label), make("pre", pretty(value)));
+  box.append(inner);
+}
+
+function entry(e) {
+  const box = make("details", undefined, "entry " + e.kind);
+  box.dataset.kind = e.kind;
+  box.hidden = hidden.has(e.kind);
+  const head = make("summary");
+  head.append(make("span", KINDS[e.kind], "tag"), make("span", `#${e.n} · ${e.seconds}s · `, "soft"),
+              make("span", e.title, e.ok === true ? "good" : e.ok === false ? "bad" : ""));
+  box.append(head);
+  const d = e.data;
+  if (d === null) return box;
+  if (e.kind === "to_llm") {
+    messages(box, d.new_messages);
+    block(box, "tools the AI may use", d.tools_offered.join(", ") || "none");
+    folded(box, "Show the whole conversation sent this time", d.everything_sent);
+    folded(box, "Show the tool definitions sent", d.tool_definitions);
+  } else if (e.kind === "code_check" && d.checks) {
+    const table = make("table");
+    for (const row of d.checks) {
+      const tr = make("tr");
+      const ok = row.problems.length === 0;
+      tr.append(make("td", ok ? "no problem" : "FAILED", ok ? "good" : "bad"),
+                make("td", row.check + (ok ? "" : " — " + row.problems.join("; "))));
+      table.append(tr);
+    }
+    box.append(table);
+    block(box, "score (deferred, weighted delay, substitutions)", d.score ? d.score.join(", ") : "none, plan is not valid");
+    folded(box, "Show the plan that was checked", d.plan);
+  } else {
+    block(box, "data", d);
+  }
+  return box;
+}
+
+function roster(original, flights) {
+  const body = $("roster");
+  body.replaceChildren();
+  const time = (f) => f.start ? f.start.slice(11,16) + "–" + f.end.slice(11,16) : "—";
+  for (const f of flights) {
+    const old = original.find(o => o.id === f.id);
+    const tr = make("tr");
+    const cells = [[f.id, f.id], [time(f), time(old)], [f.aircraft_id || "—", old.aircraft_id || "—"],
+                   [f.instructor_id || "—", old.instructor_id || "—"], [f.status, old.status]];
+    for (const [now, before] of cells) {
+      tr.append(make("td", now === before ? now : `${before} → ${now}`, now === before ? "" : "changed"));
+    }
+    body.append(tr);
+  }
+}
+
+async function poll() {
+  if (busy) return;
+  busy = true;
+  try {
+    const s = await (await fetch("/api/state?after=" + shown)).json();
+    if (!s.session) return;
+    if (s.session !== session) {
+      session = s.session; shown = 0; $("timeline").replaceChildren();
+      return;                       // next poll fetches the new run from the start
+    }
+    for (const e of s.entries) $("timeline").append(entry(e));
+    shown += s.entries.length;
+    roster(s.original, s.flights);
+    $("status").textContent = `${s.running ? "Running…" : "Finished."} State: ${s.state || "-"} · scenario clock ${s.clock}`;
+    $("start").disabled = s.running;
+    const waiting = !s.running && s.level === 2 && s.state === "awaiting_approval";
+    for (const id of ["approve", "reject", "apply"]) $(id).disabled = !waiting;
+    $("ground_a2").disabled = s.running;
+    $("reportCard").hidden = !s.report;
+    $("report").textContent = s.report || "";
+  } catch (error) {
+    $("status").textContent = "Cannot reach the inspector server.";
+  } finally {
+    busy = false;
+  }
+}
+
+async function post(url, body) {
+  const response = await fetch(url, { method:"POST",
+    headers:{ "Content-Type":"application/json", "X-Inspector":"1" }, body:JSON.stringify(body) });
+  if (!response.ok) $("status").textContent = (await response.json()).detail || "Request failed.";
+  else await poll();
+}
+
+$("start").onclick = () => post("/api/start",
+  { level:Number($("level").value), brain:$("brain").value, scenario:$("scenario").value });
+for (const id of ["approve", "apply", "reject", "ground_a2"]) $(id).onclick = () => post("/api/act", { action:id });
+$("brain").onchange = () => { $("scenario").disabled = $("brain").value === "real"; };
+
+for (const [kind, label] of Object.entries(KINDS)) {
+  const wrap = make("label", undefined, "filter " + kind);
+  const tick = make("input");
+  tick.type = "checkbox";
+  tick.checked = !hidden.has(kind);
+  tick.onchange = () => {
+    tick.checked ? hidden.delete(kind) : hidden.add(kind);
+    for (const node of $("timeline").children) node.hidden = hidden.has(node.dataset.kind);
+  };
+  wrap.append(tick, " " + label);
+  $("filters").append(wrap);
+}
+
+fetch("/api/options").then(r => r.json()).then(o => {
+  for (const [value, label] of Object.entries(o.scenarios)) {
+    const item = make("option", "Fake AI story: " + label);
+    item.value = value;
+    $("scenario").append(item);
+  }
+  if (o.real_model) {
+    const item = make("option", `Real AI: ${o.real_model} (uses your free quota)`);
+    item.value = "real";
+    $("brain").append(item);
+  }
+});
+setInterval(poll, 800);
+poll();
+</script>
+</body>
+</html>
