@@ -1,0 +1,43 @@
+[
+  {
+    "label": "demo-success",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-bf9e07232830412a912c8f33644a0639",
+    "state": "awaiting_approval",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 2,
+    "deferred": 0,
+    "weighted_delay": 375,
+    "model_calls": 5,
+    "tool_calls": 5,
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 15957,
+      "output_tokens": 926
+    },
+    "elapsed_seconds": 19.2,
+    "cost": null
+  },
+  {
+    "label": "demo-reviewer-revision",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-f393a6c363d84ff685a8ca413fcc21df",
+    "state": "failed",
+    "reason_code": "MODEL_BUDGET_EXHAUSTED",
+    "valid_plan": false,
+    "recovered": 0,
+    "deferred": 0,
+    "weighted_delay": null,
+    "model_calls": 8,
+    "tool_calls": 8,
+    "revision_rounds": 1,
+    "tokens": null,
+    "elapsed_seconds": 13.6,
+    "cost": null
+  }
+]
