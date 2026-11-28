@@ -1,0 +1,567 @@
+{
+  "run_id": "run-324a795dc1f045a29e3bafe0bde22cdd",
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "actor_id": "dispatcher-a",
+  "level": 2,
+  "disruption_id": "D1",
+  "state": "awaiting_approval",
+  "step": "awaiting_approval",
+  "reason_code": null,
+  "result": {
+    "decision_status": "recovered",
+    "affected_flight_ids": [
+      "F1",
+      "F2"
+    ],
+    "options": [
+      {
+        "objective": [
+          0,
+          375,
+          2
+        ],
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": "2026-12-01T13:30:00+05:30",
+            "end": "2026-12-01T14:30:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          }
+        ]
+      }
+    ],
+    "rejected": [
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": "2026-12-01T13:30:00+05:30",
+            "end": "2026-12-01T14:30:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I2",
+            "reason": ""
+          }
+        ],
+        "violations": [
+          {
+            "code": "WEATHER_UNKNOWN",
+            "entity_ids": [],
+            "message": "no usable weather evidence"
+          },
+          {
+            "code": "INSTRUCTOR_CONFLICT",
+            "entity_ids": [
+              "F2",
+              "F4",
+              "I2"
+            ],
+            "message": "I2 needs 0 min between flights"
+          }
+        ]
+      }
+    ],
+    "deferred_flight_ids": [],
+    "evidence": [
+      {
+        "id": "D1",
+        "version": 1
+      },
+      {
+        "id": "F1",
+        "version": 1
+      },
+      {
+        "id": "F2",
+        "version": 1
+      },
+      {
+        "id": "F3",
+        "version": 1
+      },
+      {
+        "id": "F4",
+        "version": 1
+      },
+      {
+        "id": "A1",
+        "version": 1
+      },
+      {
+        "id": "A2",
+        "version": 1
+      },
+      {
+        "id": "A3",
+        "version": 1
+      },
+      {
+        "id": "I1",
+        "version": 1
+      },
+      {
+        "id": "I2",
+        "version": 1
+      },
+      {
+        "id": "S1",
+        "version": 1
+      },
+      {
+        "id": "S2",
+        "version": 1
+      },
+      {
+        "id": "S3",
+        "version": 1
+      },
+      {
+        "id": "S4",
+        "version": 1
+      },
+      {
+        "id": "WX-1",
+        "version": 1
+      }
+    ],
+    "snapshot_revision": 1,
+    "policy_revision": 1,
+    "search": {
+      "plans_validated": 2,
+      "distinct_valid_plans": 1,
+      "exhaustive": false
+    },
+    "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+    "proposal_hash": "7789cdb5b94e554b43aa14f74896d1530d70c177e9ba188b193ed1ef083e8141",
+    "proposal_snapshot_revision": 1,
+    "model_summary": "Reassigned both affected flights to aircraft A2, kept original instructors (I1) and shifted start times within 90\u2011minute delay limit. All resources now available, no deferrals.",
+    "apply_before": "2026-12-01T10:40:00+05:30",
+    "calls": {
+      "model": 6,
+      "tool": 4
+    },
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 11106,
+      "output_tokens": 1937
+    },
+    "cost": null
+  },
+  "created_at": "2026-12-01T10:30:00+05:30",
+  "events": [
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:01.125000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 1093,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:01.125000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_snapshot",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:04.407000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 3266,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:04.407000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "WEATHER_UNKNOWN",
+        "INSTRUCTOR_CONFLICT"
+      ],
+      "snapshot_revision": 1
+    },
+    {
+      "at": "2026-12-01T10:30:04.407000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:05.532000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 1125,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:05.532000+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:05.547000+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:05.547000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_weather",
+      "duration_ms": 15
+    },
+    {
+      "at": "2026-12-01T10:30:12.157000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 6610,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:12.172000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": true,
+      "violations": [],
+      "snapshot_revision": 1
+    },
+    {
+      "at": "2026-12-01T10:30:12.172000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 15
+    },
+    {
+      "at": "2026-12-01T10:30:34.532000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 22360,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:34.532000+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "validating"
+    },
+    {
+      "at": "2026-12-01T10:30:34.547000+05:30",
+      "type": "proposal",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "validating",
+      "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+      "proposal_hash": "7789cdb5b94e554b43aa14f74896d1530d70c177e9ba188b193ed1ef083e8141",
+      "valid": true,
+      "evidence_refs": [
+        "A2@1",
+        "D1@1",
+        "EXERCISE-OPS-1@1",
+        "F1@1",
+        "F2@1",
+        "I1@1",
+        "S1@1",
+        "S2@1",
+        "WX-1@1"
+      ],
+      "summary": "Reassigned both affected flights to aircraft A2, kept original instructors (I1) and shifted start times within 90\u2011minute delay limit. All resources now available, no deferrals."
+    },
+    {
+      "at": "2026-12-01T10:30:34.547000+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "reviewing"
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "reviewing",
+      "role": "reviewer",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "reviewer-v1",
+      "attempt": 1,
+      "duration_ms": 14797,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "review",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "reviewing",
+      "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+      "decision": "accept",
+      "issues": [],
+      "evidence_refs": [
+        "A2@1",
+        "I1@1",
+        "F1@1",
+        "F2@1",
+        "WX-1@1"
+      ],
+      "summary": "Checked validator_findings (none), affected flights F1 and F2 are rescheduled, and no superior alternative exists."
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "gate"
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "gate",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "gate",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "type": "finished",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "gate",
+      "state": "awaiting_approval",
+      "reason_code": null
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_hash": "7789cdb5b94e554b43aa14f74896d1530d70c177e9ba188b193ed1ef083e8141",
+      "created_at": "2026-12-01T10:30:34.532000+05:30",
+      "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+      "version": 1,
+      "run_id": "run-324a795dc1f045a29e3bafe0bde22cdd",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "snapshot_revision": 1,
+      "policy_revision": 1,
+      "weather_evidence_id": "WX-1",
+      "weather_version": 1,
+      "changes": [
+        {
+          "flight_id": "F1",
+          "status": "scheduled",
+          "start": "2026-12-01T12:15:00+05:30",
+          "end": "2026-12-01T13:15:00+05:30",
+          "aircraft_id": "A2",
+          "instructor_id": "I1",
+          "reason": ""
+        },
+        {
+          "flight_id": "F2",
+          "status": "scheduled",
+          "start": "2026-12-01T13:30:00+05:30",
+          "end": "2026-12-01T14:30:00+05:30",
+          "aircraft_id": "A2",
+          "instructor_id": "I1",
+          "reason": ""
+        }
+      ],
+      "evidence_refs": [
+        "A2@1",
+        "D1@1",
+        "EXERCISE-OPS-1@1",
+        "F1@1",
+        "F2@1",
+        "I1@1",
+        "S1@1",
+        "S2@1",
+        "WX-1@1"
+      ],
+      "objective": [
+        0,
+        375,
+        2
+      ],
+      "decision_summary": "Reassigned both affected flights to aircraft A2, kept original instructors (I1) and shifted start times within 90\u2011minute delay limit. All resources now available, no deferrals.",
+      "violations": []
+    }
+  ],
+  "handoffs": [
+    {
+      "at": "2026-12-01T10:30:34.547000+05:30",
+      "from": "planner",
+      "to": "reviewer",
+      "message": {
+        "type": "review_request",
+        "run_id": "run-324a795dc1f045a29e3bafe0bde22cdd",
+        "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+        "proposal_hash": "7789cdb5b94e554b43aa14f74896d1530d70c177e9ba188b193ed1ef083e8141",
+        "snapshot_revision": 1,
+        "school_id": "school_a",
+        "base_id": "base_1",
+        "evidence_refs": [
+          "A2@1",
+          "D1@1",
+          "EXERCISE-OPS-1@1",
+          "F1@1",
+          "F2@1",
+          "I1@1",
+          "S1@1",
+          "S2@1",
+          "WX-1@1"
+        ],
+        "valid": true,
+        "validator_findings": []
+      }
+    },
+    {
+      "at": "2026-12-01T10:30:49.344000+05:30",
+      "from": "reviewer",
+      "to": "coordinator",
+      "message": {
+        "type": "review",
+        "run_id": "run-324a795dc1f045a29e3bafe0bde22cdd",
+        "proposal_id": "run-324a795dc1f045a29e3bafe0bde22cdd-p1",
+        "proposal_hash": "7789cdb5b94e554b43aa14f74896d1530d70c177e9ba188b193ed1ef083e8141",
+        "snapshot_revision": 1,
+        "school_id": "school_a",
+        "base_id": "base_1",
+        "decision": "accept",
+        "evidence_refs": [
+          "A2@1",
+          "I1@1",
+          "F1@1",
+          "F2@1",
+          "WX-1@1"
+        ],
+        "issues": [],
+        "summary": "Checked validator_findings (none), affected flights F1 and F2 are rescheduled, and no superior alternative exists."
+      }
+    }
+  ],
+  "approval": null
+}

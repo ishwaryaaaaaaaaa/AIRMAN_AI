@@ -1,0 +1,344 @@
+{
+  "run_id": "run-4d4761ac05e64332948c850a0981b2f2",
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "actor_id": "dispatcher-a",
+  "level": 1,
+  "disruption_id": "D1",
+  "state": "completed",
+  "step": "finished",
+  "reason_code": null,
+  "result": {
+    "decision_status": "recovered",
+    "affected_flight_ids": [
+      "F1",
+      "F2"
+    ],
+    "options": [
+      {
+        "option_id": "option-1",
+        "objective": [
+          0,
+          375,
+          2
+        ],
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": "2026-12-01T13:30:00+05:30",
+            "end": "2026-12-01T14:30:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          }
+        ],
+        "evidence": {
+          "snapshot_revision": 1,
+          "policy_revision": 1,
+          "weather_evidence_id": "WX-1",
+          "weather_version": 1
+        }
+      },
+      {
+        "option_id": "option-2",
+        "objective": [
+          0,
+          405,
+          2
+        ],
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": "2026-12-01T13:45:00+05:30",
+            "end": "2026-12-01T14:45:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          }
+        ],
+        "evidence": {
+          "snapshot_revision": 1,
+          "policy_revision": 1,
+          "weather_evidence_id": "WX-1",
+          "weather_version": 1
+        }
+      }
+    ],
+    "rejected": [],
+    "deferred_flight_ids": [],
+    "evidence": [
+      {
+        "id": "D1",
+        "version": 1
+      },
+      {
+        "id": "F1",
+        "version": 1
+      },
+      {
+        "id": "F2",
+        "version": 1
+      },
+      {
+        "id": "F3",
+        "version": 1
+      },
+      {
+        "id": "F4",
+        "version": 1
+      },
+      {
+        "id": "A1",
+        "version": 1
+      },
+      {
+        "id": "A2",
+        "version": 1
+      },
+      {
+        "id": "A3",
+        "version": 1
+      },
+      {
+        "id": "I1",
+        "version": 1
+      },
+      {
+        "id": "I2",
+        "version": 1
+      },
+      {
+        "id": "S1",
+        "version": 1
+      },
+      {
+        "id": "S2",
+        "version": 1
+      },
+      {
+        "id": "S3",
+        "version": 1
+      },
+      {
+        "id": "S4",
+        "version": 1
+      },
+      {
+        "id": "WX-1",
+        "version": 1
+      }
+    ],
+    "snapshot_revision": 1,
+    "policy_revision": 1,
+    "model_summary": "scripted",
+    "search": {
+      "plans_validated": 2,
+      "distinct_valid_plans": 2,
+      "exhaustive": false
+    },
+    "calls": {
+      "model": 4,
+      "tool": 4
+    },
+    "tokens": null,
+    "cost": null
+  },
+  "created_at": "2026-12-01T10:30:00+05:30",
+  "events": [
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "scripted",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 0,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_snapshot",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_weather",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "scripted",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 0,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": true,
+      "violations": [],
+      "snapshot_revision": 1
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "scripted",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 0,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": true,
+      "violations": [],
+      "snapshot_revision": 1
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "scripted",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 0,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "finished",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "state": "completed",
+      "reason_code": null
+    }
+  ],
+  "proposals": [],
+  "handoffs": [],
+  "approval": null
+}
