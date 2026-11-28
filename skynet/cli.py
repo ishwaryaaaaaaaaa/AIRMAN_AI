@@ -3,6 +3,7 @@
     python -m skynet.cli seed            reload fixtures (reset is the same)
     python -m skynet.cli serve           start the API
     python -m skynet.cli run [--level 2] one run with the real model
+    python -m skynet.cli report RUN_ID   dispatcher decision report
 """
 
 import argparse
@@ -10,15 +11,16 @@ import json
 import sys
 import uuid
 
-from skynet import coordinator, db, proposals, runs, store
+from skynet import coordinator, db, proposals, report, runs, store
 from skynet.clock import ScenarioClock, SystemClock
 from skynet.identity import load_identities
-from skynet.llm import model_from_env
+from skynet.llm import load_env_file, model_from_env
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="skynet")
-    parser.add_argument("command", choices=["seed", "reset", "serve", "run"])
+    parser.add_argument("command", choices=["seed", "reset", "serve", "run", "report"])
+    parser.add_argument("run_id", nargs="?", help="for the report command")
     parser.add_argument("--db", default="skynet.db")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--level", type=int, choices=[1, 2], default=1)
@@ -28,6 +30,7 @@ def main() -> None:
         help="use the system clock instead of the fixture time",
     )
     args = parser.parse_args()
+    load_env_file(store.DATA_DIR.parent / ".env")
     # The fixtures are dated, so local demos start at the fixture time.
     clock = SystemClock() if args.real_time else ScenarioClock()
 
@@ -46,11 +49,21 @@ def main() -> None:
             print(f"{args.command}: fixtures loaded into {args.db}")
             return
 
+        if args.command == "report":
+            who = load_identities()["dispatcher-a-token"]
+            if not args.run_id:
+                sys.exit("usage: python -m skynet.cli report RUN_ID")
+            try:
+                print(report.dispatcher_report(conn, who.scope, args.run_id))
+            except LookupError as error:
+                sys.exit(str(error))
+            return
+
         model = model_from_env()
         if model is None:
             sys.exit(
                 "NOT RUN: set SKYNET_MODEL_NAME and SKYNET_MODEL_API_KEY "
-                "(see .env.example)."
+                "in .env or your shell (see .env.example)."
             )
         who = load_identities()["dispatcher-a-token"]
         run_id, _ = runs.create_run(

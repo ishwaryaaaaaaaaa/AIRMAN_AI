@@ -28,8 +28,10 @@ class ProviderError(Exception):
         kind: str,  # "http" | "timeout" | "malformed"
         status: int | None = None,
         retry_after: float | None = None,
+        code: str | None = None,  # provider's short error code, never its text
     ):
-        super().__init__(f"{kind} {status or ''}".strip())
+        super().__init__(" ".join(str(p) for p in (kind, status, code) if p))
+        self.code = code
         self.kind = kind
         self.status = status
         self.retry_after = retry_after
