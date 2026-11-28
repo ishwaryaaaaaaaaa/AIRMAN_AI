@@ -1,0 +1,178 @@
+[
+  {
+    "label": "compare-base",
+    "level": 1,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-0cfa9ac9d694435c82f3d452136c117f",
+    "state": "completed",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 2,
+    "deferred": 0,
+    "weighted_delay": 375,
+    "model_calls": 8,
+    "tool_calls": 9,
+    "revision_rounds": null,
+    "tokens": {
+      "input_tokens": 35104,
+      "output_tokens": 1476
+    },
+    "elapsed_seconds": 26.3,
+    "cost": null
+  },
+  {
+    "label": "compare-base",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-82407eaff96c43339b8db68b001d101a",
+    "state": "awaiting_approval",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 2,
+    "deferred": 0,
+    "weighted_delay": 375,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 26611,
+      "output_tokens": 1404
+    },
+    "elapsed_seconds": 34.3,
+    "cost": null
+  },
+  {
+    "label": "compare-I1-no-NAV",
+    "level": 1,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-418914ccb40e4c3eb5b0a61c1fd96880",
+    "state": "completed",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 1,
+    "deferred": 1,
+    "weighted_delay": 0,
+    "model_calls": 7,
+    "tool_calls": 8,
+    "revision_rounds": null,
+    "tokens": {
+      "input_tokens": 32916,
+      "output_tokens": 1229
+    },
+    "elapsed_seconds": 34.3,
+    "cost": null
+  },
+  {
+    "label": "compare-I1-no-NAV",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-9cf332de4c9e4780a748f6ee70c75253",
+    "state": "failed",
+    "reason_code": "MODEL_BUDGET_EXHAUSTED",
+    "valid_plan": false,
+    "recovered": 0,
+    "deferred": 0,
+    "weighted_delay": null,
+    "model_calls": 8,
+    "tool_calls": 8,
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 67281,
+      "output_tokens": 1446
+    },
+    "elapsed_seconds": 55.0,
+    "cost": null
+  },
+  {
+    "label": "compare-A3-grounded",
+    "level": 1,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-3098774f26b141dca3740ae8a9752bf6",
+    "state": "completed",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 2,
+    "deferred": 0,
+    "weighted_delay": 375,
+    "model_calls": 5,
+    "tool_calls": 6,
+    "revision_rounds": null,
+    "tokens": {
+      "input_tokens": 18170,
+      "output_tokens": 784
+    },
+    "elapsed_seconds": 21.8,
+    "cost": null
+  },
+  {
+    "label": "compare-A3-grounded",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-41f47a22f8c34b28a941ba94bda54992",
+    "state": "awaiting_approval",
+    "reason_code": null,
+    "valid_plan": true,
+    "recovered": 2,
+    "deferred": 0,
+    "weighted_delay": 375,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 10540,
+      "output_tokens": 645
+    },
+    "elapsed_seconds": 18.2,
+    "cost": null
+  },
+  {
+    "label": "compare-A2-and-A3-grounded",
+    "level": 1,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-bb441261638d413f9e112e2088a99c4e",
+    "state": "blocked",
+    "reason_code": "NO_FEASIBLE_RECOVERY",
+    "valid_plan": false,
+    "recovered": 0,
+    "deferred": 2,
+    "weighted_delay": null,
+    "model_calls": 6,
+    "tool_calls": 7,
+    "revision_rounds": null,
+    "tokens": {
+      "input_tokens": 24393,
+      "output_tokens": 952
+    },
+    "elapsed_seconds": 23.0,
+    "cost": null
+  },
+  {
+    "label": "compare-A2-and-A3-grounded",
+    "level": 2,
+    "model": "gemini-3.5-flash-lite",
+    "reasoning_effort": "low",
+    "run_id": "run-5f2e808df0274b9ea424dd7928a332cb",
+    "state": "blocked",
+    "reason_code": "NO_FEASIBLE_RECOVERY",
+    "valid_plan": false,
+    "recovered": 0,
+    "deferred": 2,
+    "weighted_delay": null,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 22799,
+      "output_tokens": 1074
+    },
+    "elapsed_seconds": 28.2,
+    "cost": null
+  }
+]
