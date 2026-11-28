@@ -1,0 +1,139 @@
+{
+  "run_id": "run-175ad40e78f847c2a329a8da32111afb",
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "actor_id": "dispatcher-a",
+  "level": 2,
+  "disruption_id": "D1",
+  "state": "failed",
+  "step": "finished",
+  "reason_code": "DEADLINE_EXCEEDED",
+  "result": {
+    "decision_status": "blocked",
+    "affected_flight_ids": [
+      "F1",
+      "F2"
+    ],
+    "options": [],
+    "rejected": [],
+    "deferred_flight_ids": [],
+    "evidence": [
+      {
+        "id": "D1",
+        "version": 1
+      },
+      {
+        "id": "F1",
+        "version": 1
+      },
+      {
+        "id": "F2",
+        "version": 1
+      },
+      {
+        "id": "F3",
+        "version": 1
+      },
+      {
+        "id": "F4",
+        "version": 1
+      },
+      {
+        "id": "A1",
+        "version": 1
+      },
+      {
+        "id": "A2",
+        "version": 1
+      },
+      {
+        "id": "A3",
+        "version": 2
+      },
+      {
+        "id": "I1",
+        "version": 1
+      },
+      {
+        "id": "I2",
+        "version": 1
+      },
+      {
+        "id": "S1",
+        "version": 1
+      },
+      {
+        "id": "S2",
+        "version": 1
+      },
+      {
+        "id": "S3",
+        "version": 1
+      },
+      {
+        "id": "S4",
+        "version": 1
+      }
+    ],
+    "snapshot_revision": 2,
+    "policy_revision": 1,
+    "search": {
+      "plans_validated": 0,
+      "distinct_valid_plans": 0,
+      "exhaustive": false
+    },
+    "calls": {
+      "model": 1,
+      "tool": 0
+    },
+    "revision_rounds": 0,
+    "tokens": null,
+    "cost": null
+  },
+  "created_at": "2026-12-01T10:30:00+05:30",
+  "events": [
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:00.907000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l2-v2",
+      "attempt": 1,
+      "duration_ms": 907,
+      "error": "http 429 rate_limit_exceeded"
+    },
+    {
+      "at": "2026-12-01T10:30:00.907000+05:30",
+      "type": "finished",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "state": "failed",
+      "reason_code": "DEADLINE_EXCEEDED"
+    }
+  ],
+  "proposals": [],
+  "handoffs": [],
+  "approval": null
+}
