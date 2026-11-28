@@ -1,4 +1,4 @@
-# Dispatcher report: run-7b241e0a0f1a4248ab0f3f9ea5762937
+# Dispatcher report: run-0805d4de4d98424992da8c443d84e229
 
 Synthetic data and exercise rules only. Nothing has been changed yet.
 
@@ -11,6 +11,7 @@ Synthetic data and exercise rules only. Nothing has been changed yet.
 
 Deferred flights: 0. Priority-weighted delay: 375. Substitutions: 2.
 Proposal versions: 2. Search was not exhaustive (2 plans checked).
+Brute-force check: no better plan exists under the rules (1,849 combinations tried).
 
 ## Unresolved risks
 
@@ -26,7 +27,7 @@ Proposal versions: 2. Search was not exhaustive (2 plans checked).
 
 ## To approve
 
-- Proposal hash: `7dd6c05d6d44cf17e5da3fdde100f28a0838fb0c2e31259a4ef733112cd57813`
+- Proposal hash: `65b492cda46cace235e5ff1fdda54030c99b35eb1d1c90247395c98af27a4aae`
 - Expected snapshot revision: 1
 - Evidence: A2@1, D1@1, EXERCISE-OPS-1@1, F1@1, F2@1, I1@1, S1@1, S2@1, WX-1@1
 - Approval lasts 10 minutes and only the approving dispatcher can apply it.

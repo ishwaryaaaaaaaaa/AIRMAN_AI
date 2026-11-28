@@ -90,6 +90,20 @@ uv run python -m skynet.cli run --level 2
 Without them the command reports NOT RUN, and API runs fail with
 `MODEL_NOT_CONFIGURED`.
 
+## Inspector (optional learning tool)
+
+A local page that shows, in order, what is sent to the model, what it replies,
+each tool call, each rule check, the handoffs, approval and apply.
+
+```powershell
+uv run python -m skynet.inspector
+```
+
+Open `http://127.0.0.1:8765`. It offers scripted stories (no key needed) and,
+if `.env` is set, the real model. It is not part of the service: it uses its own
+temporary database, records only while its own actions run, listens on this
+computer only and has no login.
+
 ## Level 1 behaviour
 
 - **Clock:** the CLI and server start at the fixture time (1 Dec 2026 10:30 IST)
@@ -138,5 +152,6 @@ Without them the command reports NOT RUN, and API runs fail with
 - `skynet/evaluate.py`, `skynet/report.py`: scenario runner and reports
 - `skynet/rules.py`: deterministic operating rules and objective
 - `skynet/store.py`: scoped reads, seeding, maintenance writer
-- `tests/oracle.py`: brute-force answer key (tests only, hidden from agents)
+- `skynet/optimality.py`: brute-force "is this the best?" check, shown to the
+  dispatcher and hidden from agents
 - `data/`: supplied fixtures, byte-identical to `data/manifest.json`
