@@ -1,0 +1,479 @@
+{
+  "run_id": "run-d7f077cc298a4356811ac7fe4307fe61",
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "actor_id": "dispatcher-a",
+  "level": 1,
+  "disruption_id": "D1",
+  "state": "failed",
+  "step": "finished",
+  "reason_code": "DEADLINE_EXCEEDED",
+  "result": {
+    "decision_status": "blocked",
+    "affected_flight_ids": [
+      "F1",
+      "F2"
+    ],
+    "options": [],
+    "rejected": [
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": null,
+            "end": null,
+            "aircraft_id": null,
+            "instructor_id": null,
+            "reason": "Aircraft A1 grounded until 13:30"
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": null,
+            "end": null,
+            "aircraft_id": null,
+            "instructor_id": null,
+            "reason": "Aircraft A1 grounded until 13:30"
+          }
+        ],
+        "violations": [
+          {
+            "code": "MISSING_FIELD",
+            "entity_ids": [
+              "F1"
+            ],
+            "message": "missing start, end, aircraft_id, instructor_id"
+          },
+          {
+            "code": "MISSING_FIELD",
+            "entity_ids": [
+              "F2"
+            ],
+            "message": "missing start, end, aircraft_id, instructor_id"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": null,
+            "end": null,
+            "aircraft_id": null,
+            "instructor_id": null,
+            "reason": "Aircraft A1 unavailable, cannot be rescheduled within delay limit"
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": null,
+            "end": null,
+            "aircraft_id": null,
+            "instructor_id": null,
+            "reason": "Aircraft A1 unavailable, cannot be rescheduled within delay limit"
+          }
+        ],
+        "violations": [
+          {
+            "code": "MISSING_FIELD",
+            "entity_ids": [
+              "F1"
+            ],
+            "message": "missing start, end, aircraft_id, instructor_id"
+          },
+          {
+            "code": "MISSING_FIELD",
+            "entity_ids": [
+              "F2"
+            ],
+            "message": "missing start, end, aircraft_id, instructor_id"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I2",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "scheduled",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A3",
+            "instructor_id": "I1",
+            "reason": ""
+          }
+        ],
+        "violations": [
+          {
+            "code": "INSTRUCTOR_CONFLICT",
+            "entity_ids": [
+              "F1",
+              "F4",
+              "I2"
+            ],
+            "message": "I2 needs 0 min between flights"
+          },
+          {
+            "code": "AIRCRAFT_CONFLICT",
+            "entity_ids": [
+              "F2",
+              "F4",
+              "A3"
+            ],
+            "message": "A3 needs 15 min between flights"
+          }
+        ]
+      }
+    ],
+    "deferred_flight_ids": [],
+    "evidence": [
+      {
+        "id": "D1",
+        "version": 1
+      },
+      {
+        "id": "F1",
+        "version": 1
+      },
+      {
+        "id": "F2",
+        "version": 1
+      },
+      {
+        "id": "F3",
+        "version": 1
+      },
+      {
+        "id": "F4",
+        "version": 1
+      },
+      {
+        "id": "A1",
+        "version": 1
+      },
+      {
+        "id": "A2",
+        "version": 1
+      },
+      {
+        "id": "A3",
+        "version": 1
+      },
+      {
+        "id": "I1",
+        "version": 2
+      },
+      {
+        "id": "I2",
+        "version": 1
+      },
+      {
+        "id": "S1",
+        "version": 1
+      },
+      {
+        "id": "S2",
+        "version": 1
+      },
+      {
+        "id": "S3",
+        "version": 1
+      },
+      {
+        "id": "S4",
+        "version": 1
+      },
+      {
+        "id": "WX-1",
+        "version": 1
+      }
+    ],
+    "snapshot_revision": 2,
+    "policy_revision": 1,
+    "model_summary": "",
+    "search": {
+      "plans_validated": 3,
+      "distinct_valid_plans": 0,
+      "exhaustive": false
+    },
+    "calls": {
+      "model": 8,
+      "tool": 5
+    },
+    "tokens": null,
+    "cost": null
+  },
+  "created_at": "2026-12-01T10:30:00+05:30",
+  "events": [
+    {
+      "at": "2026-12-01T10:30:01.110000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 1110,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:01.110000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_snapshot",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:02.032000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 922,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:02.032000+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:02.032000+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:02.032000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_weather",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:04.735000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 2688,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:04.735000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "MISSING_FIELD",
+        "MISSING_FIELD"
+      ],
+      "snapshot_revision": 2
+    },
+    {
+      "at": "2026-12-01T10:30:04.735000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:13.860000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 9125,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:13.860000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "MISSING_FIELD",
+        "MISSING_FIELD"
+      ],
+      "snapshot_revision": 2
+    },
+    {
+      "at": "2026-12-01T10:30:13.860000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:33.063000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 19203,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:33.078000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "INSTRUCTOR_CONFLICT",
+        "AIRCRAFT_CONFLICT"
+      ],
+      "snapshot_revision": 2
+    },
+    {
+      "at": "2026-12-01T10:30:33.078000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:31:00.688000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 27610,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:31:00.688000+05:30",
+      "type": "answer_rejected",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "problem": "Reply with a tool call or the final JSON object only.",
+      "preview": "**Selected option IDs:** `[\"opt_1\"]`\n\n**Summary:**  \nDisruption D1 grounds aircraft\u202fA1 until 13:30, affecting flights\u202fF1 and\u202fF2. Both flights cannot be reassigned to any other operational aircraft/ins"
+    },
+    {
+      "at": "2026-12-01T10:31:21.203000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 20515,
+      "error": "http 400 tool_use_failed"
+    },
+    {
+      "at": "2026-12-01T10:31:21.203000+05:30",
+      "type": "tool_rejected",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "error": "PROVIDER_REJECTED_TOOL_CALL"
+    },
+    {
+      "at": "2026-12-01T10:31:25.485000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "openai/gpt-oss-120b",
+      "prompt_version": "planner-l1-v2",
+      "attempt": 1,
+      "duration_ms": 4282,
+      "error": "http 429 rate_limit_exceeded"
+    },
+    {
+      "at": "2026-12-01T10:31:25.485000+05:30",
+      "type": "finished",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "state": "failed",
+      "reason_code": "DEADLINE_EXCEEDED"
+    }
+  ],
+  "proposals": [],
+  "handoffs": [],
+  "approval": null
+}
