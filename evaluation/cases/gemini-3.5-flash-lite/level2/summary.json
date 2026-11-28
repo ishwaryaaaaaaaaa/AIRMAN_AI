@@ -314,5 +314,38 @@
     },
     "model": "gemini-3.5-flash-lite",
     "level": 2
+  },
+  {
+    "case": "weather-closes-early",
+    "what_happened": "Weather is only known to be good until 13:30",
+    "best_possible": [
+      1,
+      0,
+      1
+    ],
+    "best_plan": "F1 deferred; F2 12:15 A2 I1",
+    "verdict": "VALID, NOT BEST",
+    "model_objective": [
+      1,
+      225,
+      1
+    ],
+    "model_plan": "F1 12:15 A2 I1; F2 deferred",
+    "rejected_plans": [
+      [
+        "WEATHER_NOT_COVERING"
+      ],
+      [
+        "DEFERRED_HAS_RESERVATION"
+      ]
+    ],
+    "provider_errors": [],
+    "elapsed_seconds": 46.1,
+    "calls": {
+      "model": 6,
+      "tool": 6
+    },
+    "model": "gemini-3.5-flash-lite",
+    "level": 2
   }
 ]
