@@ -12,8 +12,9 @@ Work in progress. All data is synthetic; the rules are exercise rules only.
 | API: create, read, approve, apply, health | Done |
 | Level 2: planner, reviewer, coordinator | Done (scripted tests only) |
 | Approval, atomic apply, idempotency, restart | Done |
-| Real-model runs | NOT RUN |
-| Scenario reports, CI, other documents | Not started |
+| Scenario runner, traces, dispatcher report, CI | Done (scripted) |
+| Real-model runs | Required cases and comparison run (small sample); see EVALUATION.md |
+| Demo video | Not done |
 
 ## Run
 
@@ -27,6 +28,21 @@ uv run python -m skynet.cli seed
 
 ```powershell
 uv run pytest
+```
+
+## Scenarios and reports
+
+```powershell
+uv run python -m skynet.evaluate
+```
+
+Writes `evaluation/`. See [EVALUATION.md](EVALUATION.md),
+[DECISIONS.md](DECISIONS.md) and [AI_USAGE.md](AI_USAGE.md).
+
+For a dispatcher report on a run that is awaiting approval (replace `RUN_ID`):
+
+```powershell
+uv run python -m skynet.cli report RUN_ID
 ```
 
 ## API
@@ -60,7 +76,8 @@ Add `"decision":"reject"` to the approve body to reject instead.
 
 ## Real model
 
-Set the variables in `.env.example` in your shell, then:
+Copy `.env.example` to `.env` (ignored by git) and fill it in, or set the same
+variables in your shell. Then:
 
 ```powershell
 uv run python -m skynet.cli run
@@ -118,7 +135,7 @@ Without them the command reports NOT RUN, and API runs fail with
 - `skynet/llm.py`: scripted and OpenAI-compatible model adapters
 - `skynet/budget.py`: shared limits and retries
 - `skynet/api.py`, `skynet/runs.py`: HTTP API and durable run state
-
+- `skynet/evaluate.py`, `skynet/report.py`: scenario runner and reports
 - `skynet/rules.py`: deterministic operating rules and objective
 - `skynet/store.py`: scoped reads, seeding, maintenance writer
 - `tests/oracle.py`: brute-force answer key (tests only, hidden from agents)
