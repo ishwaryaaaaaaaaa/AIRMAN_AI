@@ -4,13 +4,17 @@
 
 - Claude Code (desktop app), model Claude Sonnet 5.5.
 - Add any other tool you used: **TODO (candidate)**
+- Models the service itself was run with: Gemini models on Google AI Studio and
+  `openai/gpt-oss-120b` on Groq (see `EVALUATION.md`).
 
 ## Assisted areas
 
 Heavily assisted. The assistant drafted the design, wrote the source code,
-tests, scenario runner, CI workflow and these documents, and ran the tests. The
-candidate chose the order of work, asked for the design to be explained, and is
-responsible for every claim.
+tests, scenario runner, CI workflow and these documents, and ran the tests. It
+also built the brute-force check, the inspector page, the varied situations and
+the guardrail tests, after the candidate asked for them. The candidate chose the
+order of work, asked for the design to be explained, and is responsible for
+every claim.
 
 Candidate's own changes and checks: **TODO (candidate)**
 

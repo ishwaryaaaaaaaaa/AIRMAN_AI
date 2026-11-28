@@ -1,20 +1,91 @@
 # Skynet disruption recovery
 
-Work in progress. All data is synthetic; the rules are exercise rules only.
+A recovery service for training flights disrupted by a grounded aircraft. **The
+AI proposes, code checks, a human approves.** All data is synthetic; the rules
+are exercise rules only.
 
-## Status
+Level 1 is one planning agent. Level 2 adds a reviewer agent, dispatcher
+approval and a safe apply. See [DECISIONS.md](DECISIONS.md),
+[EVALUATION.md](EVALUATION.md) and [AI_USAGE.md](AI_USAGE.md).
 
-| Part | State |
+## Key decisions
+
+| Decision | Reason | Cost |
+|---|---|---|
+| Plain Python orchestrator, no agent framework | Every step and limit is visible and testable | Would need more structure for a larger flow |
+| SQLite | No setup, real transactions | One writer at a time, one host |
+| Rules in code, not in prompts | A prompt can be ignored | Rules must be kept up to date in code |
+| AI gets read-only tools | It cannot change, approve or apply anything | Handing in an answer needs a separate submit step |
+| Hashed, immutable proposals | Approval covers exactly one plan | Any change needs a new run |
+| Recheck everything at apply | Data may change after approval | A stale plan is refused, even if still workable |
+| Brute-force "is this the best?" check | Exact and simple at two flights; tells the dispatcher when a better plan exists | Grows exponentially, skipped above 20,000 combinations |
+| Brute-force result hidden from the AI | The agents must do the planning themselves | The AI does not learn when it did poorly |
+| Free, OpenAI-compatible model endpoint | No spend; provider can be swapped | Quota limits and timeouts |
+
+The scoring order is: fewer deferred flights, then lower priority-weighted delay,
+then fewer substitutions.
+
+## Tests and results
+
+```powershell
+uv run pytest
+```
+
+122 tests, no network or key needed:
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_rules.py` | 31 | Operating rules and objective |
+| `test_level2.py` | 34 | Planner, reviewer, approval, apply |
+| `test_agent.py` | 16 | Level 1 loop, tools, budgets, retries |
+| `test_api.py` | 13 | HTTP API and access control |
+| `test_guardrails.py` | 13 | A scripted AI or wrong user tries to break a rule |
+| `test_store.py` | 5 | Seeding, scope, revisions |
+| `test_optimality.py` | 4 | Brute-force check |
+| `test_scenarios_rules.py` | 3 | Rule outcomes for scenario variants |
+| `test_inspector.py` | 3 | Inspector page recording |
+
+| Other check | Result |
 |---|---|
-| Data models, SQLite store, seed/reset | Done |
-| Rule checker, ranking, tests | Done |
-| Tools, scripted and real model adapters, Level 1 agent | Done (scripted tests only) |
-| API: create, read, approve, apply, health | Done |
-| Level 2: planner, reviewer, coordinator | Done (scripted tests only) |
-| Approval, atomic apply, idempotency, restart | Done |
-| Scenario runner, traces, dispatcher report, CI | Done (scripted) |
-| Real-model runs | Required cases and comparison run (small sample); see EVALUATION.md |
-| Demo video | Not done |
+| Scripted scenarios C01-C16 plus two of our own (`uv run python -m skynet.evaluate`) | 28 of 28 variants |
+| Guardrails switched off one at a time in a copy | 11 of 11 caught by a test |
+| Required real-model cases (`gemini-3.6-flash`) | Passed, one attempt each |
+| 14 varied situations (`gemini-3.5-flash-lite`, Level 2) | See below |
+
+Scripted tests show that the code works, not how well a model plans.
+
+| 14 situations, one run each | Prompts `planner-l2-v2` / `reviewer-v1` | `v3` / `v2` (current code) |
+|---|---|---|
+| Best plan or correctly blocked | 9 | 9 |
+| Valid but not best | 4 | 2 |
+| Did not finish | 1 | 3 |
+
+The newer prompts gave no overall gain on that first run. The required
+real-model cases and the Level 1 / Level 2 comparison were recorded with
+`v2` / `v1`.
+
+**Three runs per case with the current prompts (42 runs): 23 correct, 4 valid
+but not best, 15 did not finish.** No run ended with a rule-breaking plan. Only
+3 of the 14 cases were correct all three times. Per-case table in
+[EVALUATION.md](EVALUATION.md).
+
+## Known limitations
+
+- The model can submit a valid plan that is not the best. The brute-force check
+  warns the dispatcher but does not block or replace the plan, and it is skipped
+  for larger problems (three affected flights in these tests).
+- The reviewer model never sent a plan back in the three runs of the 14
+  situations (24 reviews), including every weaker plan.
+- Runs can end without a plan: 8 model calls, 90 seconds, provider errors.
+- The model is not reliable: about 55% correct over 42 runs of the varied
+  situations. Testing is still small and uses small free models.
+- Delay is counted only for flights that fly, so the stated scoring can prefer
+  dropping a high priority flight over flying it late.
+- One disruption type (grounded aircraft) on a small roster. Several disruptions
+  at once, or one after another, have not been tested.
+- Demo tokens instead of real authentication, no limit on runs per user, no
+  tamper-evident audit log.
+- Demo video: not done.
 
 ## Run
 
@@ -26,18 +97,19 @@ uv sync
 uv run python -m skynet.cli seed
 ```
 
-```powershell
-uv run pytest
-```
-
 ## Scenarios and reports
 
 ```powershell
 uv run python -m skynet.evaluate
 ```
 
-Writes `evaluation/`. See [EVALUATION.md](EVALUATION.md),
-[DECISIONS.md](DECISIONS.md) and [AI_USAGE.md](AI_USAGE.md).
+Writes `evaluation/`. To list the 14 situations with their correct answers:
+
+```powershell
+uv run python -m skynet.cases
+```
+
+Add `--real` to run the configured model on them.
 
 For a dispatcher report on a run that is awaiting approval (replace `RUN_ID`):
 
