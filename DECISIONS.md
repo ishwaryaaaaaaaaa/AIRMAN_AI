@@ -81,8 +81,11 @@ call:
 | Version | Where |
 |---|---|
 | `planner-l1-v2` | `SYSTEM_PROMPT` in `skynet/agent.py` |
-| `planner-l2-v2` | `PLANNER_PROMPT` in `skynet/coordinator.py` |
-| `reviewer-v1` | `REVIEWER_PROMPT` in `skynet/coordinator.py` |
+| `planner-l2-v3` | `PLANNER_PROMPT` in `skynet/coordinator.py` |
+| `reviewer-v2` | `REVIEWER_PROMPT` in `skynet/coordinator.py` |
+
+`v3` and `v2` ask both roles to challenge deferrals. Results before and after
+are in `EVALUATION.md`.
 
 ## Model choice
 
