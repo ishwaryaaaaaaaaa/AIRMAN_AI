@@ -1,0 +1,359 @@
+{
+  "run_id": "run-215c1da518ae4788920cec229c910807",
+  "school_id": "school_a",
+  "base_id": "base_1",
+  "actor_id": "dispatcher-a",
+  "level": 2,
+  "disruption_id": "D1",
+  "state": "failed",
+  "step": "finished",
+  "reason_code": "DEADLINE_EXCEEDED",
+  "result": {
+    "decision_status": "blocked",
+    "affected_flight_ids": [
+      "F1",
+      "F2"
+    ],
+    "options": [],
+    "rejected": [
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T11:00:00+05:30",
+            "end": "2026-12-01T12:00:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "deferred",
+            "start": "2026-12-01T12:15:00+05:30",
+            "end": "2026-12-01T13:15:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          }
+        ],
+        "violations": [
+          {
+            "code": "DEFERRED_WITHOUT_REASON",
+            "entity_ids": [
+              "F2"
+            ],
+            "message": "deferral needs a reason"
+          },
+          {
+            "code": "DEFERRED_HAS_RESERVATION",
+            "entity_ids": [
+              "F2"
+            ],
+            "message": "deferred flight must not hold time or resources"
+          },
+          {
+            "code": "AIRCRAFT_CONFLICT",
+            "entity_ids": [
+              "F1",
+              "F3",
+              "A2"
+            ],
+            "message": "A2 needs 15 min between flights"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "flight_id": "F1",
+            "status": "scheduled",
+            "start": "2026-12-01T11:00:00+05:30",
+            "end": "2026-12-01T12:00:00+05:30",
+            "aircraft_id": "A2",
+            "instructor_id": "I1",
+            "reason": ""
+          },
+          {
+            "flight_id": "F2",
+            "status": "deferred",
+            "start": null,
+            "end": null,
+            "aircraft_id": null,
+            "instructor_id": null,
+            "reason": "Aircraft A1 grounded due to maintenance (D1) and no available aircraft/slot capacity without conflict."
+          }
+        ],
+        "violations": [
+          {
+            "code": "AIRCRAFT_CONFLICT",
+            "entity_ids": [
+              "F1",
+              "F3",
+              "A2"
+            ],
+            "message": "A2 needs 15 min between flights"
+          }
+        ]
+      }
+    ],
+    "deferred_flight_ids": [],
+    "evidence": [
+      {
+        "id": "D1",
+        "version": 1
+      },
+      {
+        "id": "F1",
+        "version": 1
+      },
+      {
+        "id": "F2",
+        "version": 1
+      },
+      {
+        "id": "F3",
+        "version": 1
+      },
+      {
+        "id": "F4",
+        "version": 1
+      },
+      {
+        "id": "A1",
+        "version": 1
+      },
+      {
+        "id": "A2",
+        "version": 1
+      },
+      {
+        "id": "A3",
+        "version": 2
+      },
+      {
+        "id": "I1",
+        "version": 1
+      },
+      {
+        "id": "I2",
+        "version": 1
+      },
+      {
+        "id": "S1",
+        "version": 1
+      },
+      {
+        "id": "S2",
+        "version": 1
+      },
+      {
+        "id": "S3",
+        "version": 1
+      },
+      {
+        "id": "S4",
+        "version": 1
+      },
+      {
+        "id": "WX-1",
+        "version": 1
+      }
+    ],
+    "snapshot_revision": 2,
+    "policy_revision": 1,
+    "search": {
+      "plans_validated": 2,
+      "distinct_valid_plans": 0,
+      "exhaustive": false
+    },
+    "calls": {
+      "model": 4,
+      "tool": 4
+    },
+    "revision_rounds": 0,
+    "tokens": {
+      "input_tokens": 6278,
+      "output_tokens": 446
+    },
+    "cost": null
+  },
+  "created_at": "2026-12-01T10:30:00+05:30",
+  "events": [
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:00+05:30",
+      "type": "step",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning"
+    },
+    {
+      "at": "2026-12-01T10:30:43.125000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "prompt_version": "planner-l2-v3",
+      "attempt": 1,
+      "duration_ms": 43110,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:43.140000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_snapshot",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:30:43.140000+05:30",
+      "type": "dependency_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "dependency": "weather",
+      "attempt": 1,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:30:43.140000+05:30",
+      "type": "evidence",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "evidence_id": "WX-1",
+      "version": 1,
+      "problems": []
+    },
+    {
+      "at": "2026-12-01T10:30:43.140000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "read_weather",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:31:06.578000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "prompt_version": "planner-l2-v3",
+      "attempt": 1,
+      "duration_ms": 23438,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:31:06.578000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "DEFERRED_WITHOUT_REASON",
+        "DEFERRED_HAS_RESERVATION",
+        "AIRCRAFT_CONFLICT"
+      ],
+      "snapshot_revision": 2
+    },
+    {
+      "at": "2026-12-01T10:31:06.578000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:31:10.015000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "prompt_version": "planner-l2-v3",
+      "attempt": 1,
+      "duration_ms": 3437,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:31:10.015000+05:30",
+      "type": "validation",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "valid": false,
+      "violations": [
+        "AIRCRAFT_CONFLICT"
+      ],
+      "snapshot_revision": 2
+    },
+    {
+      "at": "2026-12-01T10:31:10.015000+05:30",
+      "type": "tool_call",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "tool": "validate_plan",
+      "duration_ms": 0
+    },
+    {
+      "at": "2026-12-01T10:31:32.437000+05:30",
+      "type": "model_attempt",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "role": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "prompt_version": "planner-l2-v3",
+      "attempt": 1,
+      "duration_ms": 22422,
+      "error": null
+    },
+    {
+      "at": "2026-12-01T10:31:32.453000+05:30",
+      "type": "finished",
+      "actor_id": "dispatcher-a",
+      "school_id": "school_a",
+      "base_id": "base_1",
+      "step": "planning",
+      "state": "failed",
+      "reason_code": "DEADLINE_EXCEEDED"
+    }
+  ],
+  "proposals": [],
+  "handoffs": [],
+  "approval": null
+}
