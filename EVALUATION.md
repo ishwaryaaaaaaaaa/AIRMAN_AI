@@ -43,6 +43,9 @@ Invalid apply attempts blocked in the scripted scenarios: **9 of 9** (no
 approval, expired, edited proposal, two stale changes, a retry of each, the
 losing concurrent apply, and a forged approval).
 
+The brute-force check (see `DECISIONS.md`) was added after the real-model runs
+below, so their saved traces do not include it.
+
 ## Trace samples (scripted)
 
 | Required sample | File |

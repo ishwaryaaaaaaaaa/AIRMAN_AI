@@ -104,8 +104,36 @@ use the same model with different prompts. The adapter ignores
 - One shared budget per run: 8 model calls, 20 tool calls, 90 s, 2 revisions,
   2 retries per operation. Only 429, 503 and timeouts are retried, honouring
   `Retry-After`.
-- Tests use a brute-force search (`tests/oracle.py`) as an answer key. Agents
+- Tests use the brute-force search below as an answer key. Agents
   never see it.
+
+## Brute-force "is this the best?" check
+
+After the agent has finished and its plan has passed the final recheck, the
+server tries every combination (`skynet/optimality.py`) and records in the
+result whether a better plan exists. The dispatcher report shows it.
+
+- **Informs only.** No model or tool receives it; it does not replace, reorder
+  or block the agent's plan, so the agent still does the planning.
+- **Same rules.** It calls the same checker, so there is no second copy of the
+  rules to drift apart. "Best" means best under that checker and objective.
+- **Bounded.** Two affected flights are 1,849 combinations (about 0.2 s on the
+  development laptop). It grows exponentially, so above 20,000 combinations the
+  result says `checked: false` instead of guessing.
+- **Not counted** against the agent's model or tool budgets.
+- **At scale** a constraint solver such as OR-Tools CP-SAT would replace it,
+  tested against the rule checker. Not built here: a full roster optimiser is
+  outside the task.
+
+Why brute force was chosen for this size:
+
+| Option | Why not chosen |
+|---|---|
+| Greedy | Fast, but an early choice can block a later flight, so it cannot show a plan is best |
+| Backtracking, branch and bound | Can also be exact, but more code to get right for no visible gain at 2 flights |
+| CP-SAT or ILP | Can also be exact and scales better, but adds a dependency and a second copy of the rules |
+| Local search | Cannot show that a plan is best |
+| **Brute force (chosen)** | Exact, short, easy to explain, reuses the rule checker; only suits small cases |
 
 ## Persistence and concurrency
 
