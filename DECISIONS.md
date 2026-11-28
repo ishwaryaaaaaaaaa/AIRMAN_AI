@@ -84,14 +84,17 @@ call:
 | `planner-l2-v3` | `PLANNER_PROMPT` in `skynet/coordinator.py` |
 | `reviewer-v2` | `REVIEWER_PROMPT` in `skynet/coordinator.py` |
 
-`v3` and `v2` ask both roles to challenge deferrals. Results before and after
-are in `EVALUATION.md`.
+`v3` and `v2` ask both roles to challenge deferrals. They gave no overall gain
+on their first run but remain in the code. The required real-model cases and the
+Level 1 / Level 2 comparison were recorded with the earlier `planner-l2-v2` and
+`reviewer-v1`. Results before and after are in `EVALUATION.md`.
 
 ## Model choice
 
 Any OpenAI-compatible endpoint with tool calling, set by three `SKYNET_*`
 variables. The best result so far is `gemini-3.6-flash` (both required cases
-passed, one attempt each). Earlier real runs used `openai/gpt-oss-120b` on Groq's free tier. It plans
+passed, one attempt each). The varied situations used `gemini-3.5-flash-lite`
+because of free quota; it was correct in 23 of 42 runs (`EVALUATION.md`). Earlier real runs used `openai/gpt-oss-120b` on Groq's free tier. It plans
 and reviews usefully but often runs short of the 8-call budget under the free
 token limit (see `EVALUATION.md`), so a paid or higher-limit model would be
 needed for dependable use. The adapter waits for the provider's token allowance

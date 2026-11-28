@@ -21,6 +21,17 @@ uv run pytest
 uv run python -m skynet.evaluate
 ```
 
+## Guardrail tests
+
+```powershell
+uv run pytest tests/test_guardrails.py -v
+```
+
+13 tests in which a scripted AI or a wrong user tries to break a guardrail. As a
+check that they can fail, 11 guardrails were switched off one at a time in a
+copy of the code; each time at least one test failed. They say nothing about how
+a real model behaves, and they are not a security review.
+
 ## Scripted scenario results
 
 28 of 28 variants passed. Per-variant table:
@@ -43,8 +54,9 @@ Invalid apply attempts blocked in the scripted scenarios: **9 of 9** (no
 approval, expired, edited proposal, two stale changes, a retry of each, the
 losing concurrent apply, and a forged approval).
 
-The brute-force check (see `DECISIONS.md`) was added after the real-model runs
-below, so their saved traces do not include it.
+The brute-force check (see `DECISIONS.md`) was added after the Gemini and Groq
+runs under "Real-model runs", so those saved traces do not include it. The
+varied-situation traces do.
 
 ## Trace samples (scripted)
 
@@ -233,6 +245,70 @@ uv run python -m skynet.cases --real
 - `three-flights-hit` says nothing about planning ability. It is also above the
   brute-force limit used during a run, so its answer comes from the offline key.
 - One run per case on one small model: results may differ on a repeat.
+
+### Prompt change: challenging deferrals
+
+The same 14 cases were run again with `planner-l2-v3` and `reviewer-v2`, which
+ask both roles to check whether a dropped flight was really necessary. Same
+model and settings, one run each. Data: `evaluation/cases-v3/`.
+
+| Result | `v2` / `v1` | `v3` / `v2` |
+|---|---|---|
+| Best or correctly blocked | 9 | 9 |
+| Valid but not best | 4 | 2 |
+| Did not finish | 1 | 3 (all out of model calls) |
+| Model calls, all 14 cases | 71 | 87 |
+
+- **No overall gain.** `a3-also-grounded` became correct and two weaker plans
+  disappeared, but `i1-out-of-hours` (correct before) and
+  `weather-closes-early` ran out of the 8 model calls while checking more.
+- **The reviewer change showed no effect:** it asked for no revision in any run
+  and accepted both remaining weaker plans.
+- One run per case, so differences of this size may be chance.
+
+### Three runs per case
+
+The 14 cases were run two more times with the current prompts (`v3` / `v2`),
+same model and settings. Data: `evaluation/cases-v3/`, `cases-v3-run2/` and
+`cases-v3-run3/`.
+
+| Case | Correct | Valid, not best | Did not finish |
+|---|---|---|---|
+| s1-student-late | 3 | 0 | 0 |
+| s2-student-absent | 3 | 0 | 0 |
+| weather-storm | 3 | 0 | 0 |
+| base | 2 | 0 | 1 |
+| a3-also-grounded | 2 | 0 | 1 |
+| i1-no-nav | 2 | 0 | 1 |
+| a2-arrives-late | 2 | 0 | 1 |
+| weather-closes-early | 2 | 0 | 1 |
+| i1-one-hour-left | 1 | 1 | 1 |
+| no-aircraft | 1 | 0 | 2 |
+| i1-out-of-hours | 1 | 0 | 2 |
+| f2-most-important | 1 | 0 | 2 |
+| a2-leaves-early | 0 | 2 | 1 |
+| three-flights-hit | 0 | 1 | 2 |
+| **Total (42 runs)** | **23** | **4** | **15** |
+
+| Run | Correct | Valid, not best | Did not finish |
+|---|---|---|---|
+| 1 | 9 | 2 | 3 |
+| 2 | 6 | 0 | 8 |
+| 3 | 8 | 2 | 4 |
+
+- **The model is not reliable here:** about 55% correct, and the same case often
+  differs between runs.
+- No run ended with a plan that breaks a rule. A run that does not finish
+  creates nothing to approve.
+- Unfinished runs ran out of the 8 model calls or the 90 s deadline.
+- One run (`f2-most-important`, run 3) shows 3,774 s of elapsed time despite the
+  90 s limit. The cause was not established; the computer sleeping during a
+  request is one possibility. It ended `DEADLINE_EXCEEDED`.
+- Across the three runs the reviewer replied 24 times and accepted every time,
+  including all four weaker plans. The brute-force check flagged three of them;
+  the fourth (`three-flights-hit`) is above its size limit and was not checked.
+- The earlier `v2` / `v1` prompts were run once only, so the two prompt versions
+  cannot be compared on three runs.
 
 ## Known gaps in the evaluation
 
