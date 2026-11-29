@@ -1,93 +1,179 @@
-# Skynet disruption recovery
+# ✈️ Skynet disruption recovery
 
-A recovery service for training flights disrupted by a grounded aircraft. **The
-AI proposes, code checks, a human approves.** All data is synthetic; the rules
-are exercise rules only.
+**An aircraft is grounded. Two training flights need a new plan.**
 
-Level 1 is one planning agent. Level 2 adds a reviewer agent, dispatcher
-approval and a safe apply. See [DECISIONS.md](DECISIONS.md),
-[EVALUATION.md](EVALUATION.md) and [AI_USAGE.md](AI_USAGE.md).
+> **The AI proposes. Code checks. A human approves.**
 
-## Key decisions
+🎬 **Demo video:** [Google Drive folder](https://drive.google.com/drive/folders/1ig5q0XPQdWF_sd66Y1H-pgKDfnK8SLIy?usp=drive_link) (1-minute live demo and system walkthrough)
 
-| Decision | Reason | Cost |
-|---|---|---|
-| Plain Python orchestrator, no agent framework | Every step and limit is visible and testable | Would need more structure for a larger flow |
-| SQLite | No setup, real transactions | One writer at a time, one host |
-| Rules in code, not in prompts | A prompt can be ignored | Rules must be kept up to date in code |
-| AI gets read-only tools | It cannot change, approve or apply anything | Handing in an answer needs a separate submit step |
-| Hashed, immutable proposals | Approval covers exactly one plan | Any change needs a new run |
-| Recheck everything at apply | Data may change after approval | A stale plan is refused, even if still workable |
-| Brute-force "is this the best?" check | Exact and simple at two flights; tells the dispatcher when a better plan exists | Grows exponentially, skipped above 20,000 combinations |
-| Brute-force result hidden from the AI | The agents must do the planning themselves | The AI does not learn when it did poorly |
-| Free, OpenAI-compatible model endpoint | No spend; provider can be swapped | Quota limits and timeouts |
+📄 [Design decisions](DECISIONS.md) · 📊 [Evaluation](EVALUATION.md) · 🤖 [AI usage](AI_USAGE.md)
 
-The scoring order is: fewer deferred flights, then lower priority-weighted delay,
-then fewer substitutions.
+All data is synthetic. The operating rules are exercise rules, not aviation
+regulation.
 
-## Tests and results
+| ✅ 122 tests | ✅ 28 / 28 scripted scenario variants | 🟡 23 / 42 real-model runs correct | 🛡️ 0 runs ended with a rule-breaking plan |
+|:---:|:---:|:---:|:---:|
 
-```powershell
-uv run pytest
+---
+
+## 1. The problem
+
+At 10:30, aircraft **A1** is grounded (disruption `D1`).
+
+| Flight | Planned | Module | Priority | Needs |
+|---|---|---|---|---|
+| **F1** | 11:00–12:00 on A1 | NAV | 3 (higher) | a new plan |
+| **F2** | 12:15–13:15 on A1 | BASIC | 2 | a new plan |
+
+**Best recovery for this case:**
+
+| Flight | New time | Aircraft | Instructor | Delay |
+|---|---|---|---|---|
+| F1 | 12:15–13:15 | A2 | I1 | 75 min |
+| F2 | 13:30–14:30 | A2 | I1 | 75 min |
+
+Score `(0, 375, 2)`: 0 flights dropped, 375 priority-weighted delay minutes
+(75×3 + 75×2), 2 aircraft swaps. Lower is better, compared left to right.
+
+---
+
+## 2. How it works
+
+```mermaid
+flowchart TD
+    D([🛬 Disruption: A1 grounded]) --> P[🧠 Planner AI<br/>read-only tools]
+    P --> V{📏 Rule checker<br/>plain code}
+    V --> R[🔍 Reviewer AI<br/>no tools]
+    R -->|send back, max 2 times| P
+    R -->|accept| G{🚧 Final gate<br/>fresh weather, all rules}
+    G -->|passes| B[🧮 Brute-force check<br/>is there a better plan?]
+    B --> H([👤 Dispatcher approves<br/>one exact plan])
+    H --> A{🔒 Apply<br/>re-read and re-check}
+    A -->|nothing changed| OK([✅ Applied])
+    A -->|something changed| ST([⛔ Stale, refused])
+    G -->|fails| X([⛔ Nothing to approve])
 ```
 
-122 tests, no network or key needed:
+- **Level 1:** the planner and the rule checker. It recommends and changes nothing.
+- **Level 2:** adds the reviewer, human approval and a safe apply.
 
-| File | Tests | Covers |
-|---|---|---|
-| `test_rules.py` | 31 | Operating rules and objective |
-| `test_level2.py` | 34 | Planner, reviewer, approval, apply |
-| `test_agent.py` | 16 | Level 1 loop, tools, budgets, retries |
-| `test_api.py` | 13 | HTTP API and access control |
-| `test_guardrails.py` | 13 | A scripted AI or wrong user tries to break a rule |
-| `test_store.py` | 5 | Seeding, scope, revisions |
-| `test_optimality.py` | 4 | Brute-force check |
-| `test_scenarios_rules.py` | 3 | Rule outcomes for scenario variants |
-| `test_inspector.py` | 3 | Inspector page recording |
+### Who is allowed to do what
 
-| Other check | Result |
+| Part | Type | Can | Cannot |
+|---|---|---|---|
+| Planner | AI | read data, check plans, submit one | approve, apply, change data |
+| Reviewer | AI | accept or send back | use tools, override rules |
+| Coordinator | code | route messages, enforce limits | approve |
+| Rule checker | code | accept a plan or list violations | be overridden |
+| Dispatcher | human | approve and apply | waive a rule |
+
+### Hard limits per run
+
+| Model calls | Tool calls | Time | Revisions | Retries per operation |
+|:---:|:---:|:---:|:---:|:---:|
+| 8 | 20 | 90 s | 2 | 2 |
+
+---
+
+## 3. Safety
+
+| Risk | Protection |
 |---|---|
-| Scripted scenarios C01-C16 plus two of our own (`uv run python -m skynet.evaluate`) | 28 of 28 variants |
-| Guardrails switched off one at a time in a copy | 11 of 11 caught by a test |
-| Required real-model cases (`gemini-3.6-flash`) | Passed, one attempt each |
-| 14 varied situations (`gemini-3.5-flash-lite`, Level 2) | See below |
+| AI ignores a rule | Rules are code, not prompt text |
+| AI tries to change the roster | It only gets read-only tools |
+| Reviewer accepts a broken plan | The code gate overrides it |
+| Plan is edited after approval | Approval is bound to the plan's SHA-256 hash |
+| Data changes after approval | Apply rechecks everything and returns `409 stale` |
+| Same request sent twice | Idempotency keys replay the first outcome |
+| Two applies at once | One database transaction; only one can win |
+| Hostile text in a maintenance note | Passed only as `untrusted_note` data |
 
-Scripted tests show that the code works, not how well a model plans.
+---
 
-| 14 situations, one run each | Prompts `planner-l2-v2` / `reviewer-v1` | `v3` / `v2` (current code) |
+## 4. Why brute force?
+
+A plan can obey every rule and still not be the best. After the agent finishes,
+plain code tries **every combination** (1,849 for the base case) and tells the
+dispatcher if a better plan exists.
+
+- It **warns only**. It never replaces the agent's plan.
+- The AI never sees it, so the agent still does the planning.
+- It grows exponentially, so it is skipped above 20,000 combinations.
+
+| Option | Why not chosen |
+|---|---|
+| Greedy | An early choice can block a later flight, so it cannot show a plan is best |
+| Backtracking, branch and bound | Exact, but more code for no visible gain at 2 flights |
+| CP-SAT or ILP | Scales better, but adds a dependency and a second copy of the rules |
+| Local search | Cannot show that a plan is best |
+| **Brute force** ✅ | Exact, short, reuses the rule checker; small cases only |
+
+---
+
+## 5. Results
+
+### Code (scripted AI, no key needed)
+
+| Check | Result |
+|---|---|
+| Automated tests (`uv run pytest`) | **122 passed** |
+| Scenarios C01–C16 plus two of our own | **28 of 28 variants** |
+| Guardrails switched off one at a time in a copy | **11 of 11** caught by a test |
+| Invalid apply attempts blocked | **9 of 9** |
+
+Scripted tests show that the code works, **not** how well a model plans.
+
+### Real models
+
+| Check | Result |
+|---|---|
+| Normal success and seeded reviewer revision, `gemini-3.6-flash` | Passed, one attempt each |
+| 14 situations × 3 runs, `gemini-3.5-flash-lite`, Level 2 | See chart |
+
+```mermaid
+pie showData title 42 real-model runs
+    "Best plan or correctly blocked" : 23
+    "Valid but not best" : 4
+    "Did not finish" : 15
+```
+
+The 14 situations are the supplied case and 13 variations of it. Only 3 of the
+14 were correct all three times.
+
+### Level 1 versus Level 2 (4 variants, one run each)
+
+| Measure | Level 1 | Level 2 |
 |---|---|---|
-| Best plan or correctly blocked | 9 | 9 |
-| Valid but not best | 4 | 2 |
-| Did not finish | 1 | 3 |
+| Correct best outcome | 4 / 4 | 3 / 4 |
+| Model calls | 26 | 25 |
+| Elapsed seconds | 105 | 136 |
 
-The newer prompts gave no overall gain on that first run. The required
-real-model cases and the Level 1 / Level 2 comparison were recorded with
-`v2` / `v1`.
+Level 2 did **not** give better plans in this small sample. What it adds is
+control: a second check, a named human approval and a safe apply.
 
-**Three runs per case with the current prompts (42 runs): 23 correct, 4 valid
-but not best, 15 did not finish.** No run ended with a rule-breaking plan. Only
-3 of the 14 cases were correct all three times. Per-case table in
-[EVALUATION.md](EVALUATION.md).
+---
 
-## Known limitations
+## 6. Known limitations
 
-- The model can submit a valid plan that is not the best. The brute-force check
-  warns the dispatcher but does not block or replace the plan, and it is skipped
-  for larger problems (three affected flights in these tests).
-- The reviewer model never sent a plan back in the three runs of the 14
-  situations (24 reviews), including every weaker plan.
-- Runs can end without a plan: 8 model calls, 90 seconds, provider errors.
-- The model is not reliable: about 55% correct over 42 runs of the varied
-  situations. Testing is still small and uses small free models.
-- Delay is counted only for flights that fly, so the stated scoring can prefer
-  dropping a high priority flight over flying it late.
+- ⚠️ **The model is not reliable:** about 55% correct over the 42 runs.
+- ⚠️ **The reviewer is weak at judging quality:** it accepted all 24 plans it
+  reviewed in those runs, including the weaker ones.
+- The brute-force check flagged 3 of the 4 weaker plans; the fourth was too large
+  to check.
+- Runs can end without a plan (8 model calls, 90 seconds, provider errors).
+- Delay counts only for flights that fly, so the stated scoring can prefer
+  dropping a higher priority flight over flying it late.
 - One disruption type (grounded aircraft) on a small roster. Several disruptions
   at once, or one after another, have not been tested.
 - Demo tokens instead of real authentication, no limit on runs per user, no
   tamper-evident audit log.
-- Demo video: not done.
+- Testing is small and uses small free models.
 
-## Run
+---
+
+## 7. Quick start
+
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```powershell
 uv sync
@@ -97,43 +183,70 @@ uv sync
 uv run python -m skynet.cli seed
 ```
 
-## Scenarios and reports
+```powershell
+uv run pytest
+```
 
 ```powershell
 uv run python -m skynet.evaluate
 ```
 
-Writes `evaluation/`. To list the 14 situations with their correct answers:
+The last command writes the reports to `evaluation/`.
+
+### See it in a browser (optional)
 
 ```powershell
-uv run python -m skynet.cases
+uv run python -m skynet.inspector
 ```
 
-Add `--real` to run the configured model on them.
+Open `http://127.0.0.1:8765`. It shows what goes into each agent and what comes
+out, with approve and apply buttons. It offers scripted scenarios (no key
+needed) and, if `.env` is set, the real model. It is a local learning tool, not
+part of the service: temporary database, this computer only, no login.
 
-For a dispatcher report on a run that is awaiting approval (replace `RUN_ID`):
+### Use a real model
+
+Copy `.env.example` to `.env` (ignored by git) and fill it in. Then:
 
 ```powershell
-uv run python -m skynet.cli report RUN_ID
+uv run python -m skynet.cli run --level 2
 ```
 
-## API
+Without a key the command reports `NOT RUN`.
+
+### Other commands
+
+| Command | What it does |
+|---|---|
+| `uv run python -m skynet.cases` | Lists the 14 situations and their answers (`--real` runs the model) |
+| `uv run python -m skynet.cli report RUN_ID` | Dispatcher report for a run awaiting approval |
+| `uv run python -m skynet.cli serve` | Starts the API |
+
+---
+
+## 8. API
+
+Interactive docs: `http://127.0.0.1:8000/docs`. Tokens are the synthetic ones in
+`data/identities.json`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/v1/runs` | Start a Level 1 or 2 run |
+| GET | `/v1/runs/{id}` | State, proposals, reviews, evidence |
+| POST | `/v1/runs/{id}/approve` | Approve or reject one exact proposal |
+| POST | `/v1/runs/{id}/apply` | Apply it to the local roster |
+| GET | `/health` | Liveness |
+
+<details>
+<summary><b>Example requests</b></summary>
+
+Start a run:
 
 ```powershell
-uv run python -m skynet.cli serve
+curl.exe -X POST http://127.0.0.1:8000/v1/runs -H "Authorization: Bearer dispatcher-a-token" -H "Idempotency-Key: demo-1" -H "Content-Type: application/json" -d '{\"level\":2,\"disruption_id\":\"D1\"}'
 ```
 
-Interactive docs are at `http://127.0.0.1:8000/docs`. Tokens are the synthetic
-ones in `data/identities.json`.
-
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/v1/runs -H "Authorization: Bearer dispatcher-a-token" -H "Idempotency-Key: demo-1" -H "Content-Type: application/json" -d '{\"level\":1,\"disruption_id\":\"D1\"}'
-```
-
-### Level 2: plan, review, approve, apply
-
-Start a run with `"level":2`, then read it until the state is
-`awaiting_approval`. Copy `result.proposal_hash` and
+Read it until the state is `awaiting_approval`. Copy `result.proposal_hash` and
 `result.proposal_snapshot_revision` into these (replace `RUN_ID` and `HASH`):
 
 ```powershell
@@ -146,55 +259,31 @@ curl.exe -X POST http://127.0.0.1:8000/v1/runs/RUN_ID/apply -H "Authorization: B
 
 Add `"decision":"reject"` to the approve body to reject instead.
 
-## Real model
+</details>
 
-Copy `.env.example` to `.env` (ignored by git) and fill it in, or set the same
-variables in your shell. Then:
-
-```powershell
-uv run python -m skynet.cli run
-```
-
-```powershell
-uv run python -m skynet.cli run --level 2
-```
-
-Without them the command reports NOT RUN, and API runs fail with
-`MODEL_NOT_CONFIGURED`.
-
-## Inspector (optional learning tool)
-
-A local page that shows, in order, what is sent to the model, what it replies,
-each tool call, each rule check, the handoffs, approval and apply.
-
-```powershell
-uv run python -m skynet.inspector
-```
-
-Open `http://127.0.0.1:8765`. It offers scripted stories (no key needed) and,
-if `.env` is set, the real model. It is not part of the service: it uses its own
-temporary database, records only while its own actions run, listens on this
-computer only and has no login.
-
-## Level 1 behaviour
+<details>
+<summary><b>Level 1 behaviour</b></summary>
 
 - **Clock:** the CLI and server start at the fixture time (1 Dec 2026 10:30 IST)
   and run at real speed. `--real-time` uses the system clock, which is what a
   production service would do.
 - **Run states:** `completed` is added for a successful Level 1 run, which never
   awaits approval.
-- **Budgets:** every model attempt and every requested tool call counts, including
-  rejected ones. The server's final recheck is bound by the deadline but is not
-  counted as an agent tool call.
+- **Budgets:** every model attempt and every requested tool call counts,
+  including rejected ones. The server's final recheck is bound by the deadline
+  but is not counted as an agent tool call.
 - **Restart:** unfinished runs are marked `failed` / `INTERRUPTED_BY_RESTART`.
   This assumes one server process per database.
 - **Timeouts:** the model HTTP timeout applies per network phase; a reply that
   arrives after the planning deadline is discarded.
 
-## Level 2 behaviour
+</details>
 
-- **Roles:** planner (has the read-only tools) and reviewer (no tools) have
-  separate prompts and separate conversations. The coordinator is plain code.
+<details>
+<summary><b>Level 2 behaviour</b></summary>
+
+- **Roles:** planner and reviewer have separate prompts and separate
+  conversations. The coordinator is plain code.
 - **Handoffs:** the reviewer must echo run, proposal ID and hash, revision,
   school and base, and cite known evidence. Anything else is not routed.
 - **Reviewer limits:** `revise` and `reject` both send the proposal back, at most
@@ -211,21 +300,29 @@ computer only and has no login.
   Restart the server and reseed before a demo.
 - **One recovery per disruption:** after an apply, new runs for it are blocked.
 
-## Layout
+</details>
 
-- `skynet/agent.py`: Level 1 loop, prompt and final recheck
-- `skynet/coordinator.py`: Level 2 planner, reviewer and gate
-- `skynet/proposals.py`: proposal and review contracts
-- `skynet/approval.py`: approval and atomic apply
-- `skynet/tools.py`: the four read-only tools
-- `skynet/llm.py`: scripted and OpenAI-compatible model adapters
-- `skynet/budget.py`: shared limits and retries
-- `skynet/api.py`, `skynet/runs.py`: HTTP API and durable run state
-- `skynet/evaluate.py`, `skynet/report.py`: scenario runner and reports
-- `skynet/rules.py`: deterministic operating rules and objective
-- `skynet/store.py`: scoped reads, seeding, maintenance writer
-- `skynet/optimality.py`: brute-force "is this the best?" check, shown to the
-  dispatcher and hidden from agents
-- `skynet/cases.py`: varied situations with brute-force answers (see
-  EVALUATION.md)
-- `data/`: supplied fixtures, byte-identical to `data/manifest.json`
+---
+
+## 9. Tech and layout
+
+**Python 3.12 · FastAPI · Pydantic · SQLite · uv · pytest.** The orchestrator is
+plain Python with no agent framework, so every step and limit is visible and
+testable.
+
+| File | Role |
+|---|---|
+| `skynet/agent.py` | Level 1 loop, prompt and final recheck |
+| `skynet/coordinator.py` | Level 2 planner, reviewer and gate |
+| `skynet/rules.py` | Operating rules and scoring |
+| `skynet/tools.py` | The four read-only tools |
+| `skynet/proposals.py` | Proposal and review contracts |
+| `skynet/approval.py` | Approval and atomic apply |
+| `skynet/optimality.py` | Brute-force check |
+| `skynet/budget.py` | Shared limits and retries |
+| `skynet/llm.py` | Scripted and OpenAI-compatible model adapters |
+| `skynet/api.py`, `skynet/runs.py` | HTTP API and durable run state |
+| `skynet/store.py` | Scoped reads, seeding, maintenance writer |
+| `skynet/evaluate.py`, `skynet/report.py` | Scenario runner and reports |
+| `skynet/cases.py` | The 14 situations |
+| `data/` | Supplied fixtures, byte-identical to `data/manifest.json` |

@@ -5,95 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skynet Inspector</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1f29; --soft:#5d6675; --line:#dde1e8;
-          --good:#1a7f43; --bad:#b3261e; --btn:#1f4fbf; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#12151b; --card:#1b2029; --text:#e7e9ee; --soft:#9aa3b2; --line:#2e3542;
-            --good:#5fd08c; --bad:#ff8a80; --btn:#4b79e6; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
-  main { max-width:1000px; margin:0 auto; padding:16px; }
-  h1 { font-size:20px; margin:0 0 4px; }
-  h2 { font-size:15px; margin:0 0 8px; }
+  :root { color-scheme:light; --green:#17402f; --green2:#1f5a41; --bg:#f7f4ec; --card:#fdfbf6; --line:#e4dfd2;
+          --text:#1d241f; --soft:#69716a; --mint:#dcebd5; --tan:#f1e5ca; --good:#1d6b3c; --bad:#b3261e;
+          --serif:Cambria, Georgia, "Times New Roman", serif; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round;
+        stroke-linejoin:round; flex:none; }
+  h1, h2 { font-family:var(--serif); margin:0; }
+  h2 { font-size:18px; display:flex; align-items:center; gap:10px; }
   .soft { color:var(--soft); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  select, button { font:inherit; padding:6px 10px; border-radius:7px; border:1px solid var(--line);
-                   background:var(--card); color:var(--text); }
-  button { cursor:pointer; }
-  button.main { background:var(--btn); border-color:var(--btn); color:#fff; }
+  .good { color:var(--good); font-weight:600; }
+  .bad { color:var(--bad); font-weight:600; }
+
+  nav { position:fixed; inset:0 auto 0 0; width:60px; background:var(--green); display:flex; flex-direction:column;
+        align-items:center; gap:10px; padding-top:20px; z-index:6; }
+  nav button { background:transparent; border:0; color:#dfeadf; width:40px; height:34px; padding:0;
+               justify-content:center; }
+  nav button:hover { background:var(--green2); }
+  .page { margin-left:60px; }
+
+  .top { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+  header { background:var(--green); color:#fff; display:flex; align-items:center; gap:14px; padding:12px 18px;
+           flex-wrap:wrap; }
+  header svg { width:30px; height:30px; fill:#fff; stroke:none; }
+  header h1 { font-size:25px; }
+  header .motto { margin-left:auto; font:italic 13px var(--serif); border-left:1px solid #ffffff55; padding-left:18px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; padding:12px 18px 4px; }
+  .pick { flex:1 1 200px;display:flex; align-items:center; gap:8px; background:var(--card);
+          border:1px solid var(--line); border-radius:8px; padding:0 10px; }
+  .pick select { flex:1; min-width:0; border:0; background:transparent; font:inherit; padding:9px 0; color:inherit; }
+  button { font:inherit; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+           padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  button.main { background:var(--green); border-color:var(--green); color:#fff; }
   button:disabled { opacity:.45; cursor:default; }
-  table { border-collapse:collapse; width:100%; }
-  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); }
-  td.changed { font-weight:700; color:var(--btn); }
-  .scroll { overflow-x:auto; }
-  pre { white-space:pre-wrap; word-break:break-word; background:var(--bg); border-radius:7px;
-        padding:8px; margin:6px 0; font-size:12px; max-height:360px; overflow:auto; }
-  details.entry { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--c);
-                  border-radius:8px; padding:7px 10px; margin-top:6px; }
-  details.entry > summary { cursor:pointer; }
-  .tag { display:inline-block; min-width:92px; font-size:11px; font-weight:700; color:var(--c); text-transform:uppercase; }
-  .good { color:var(--good); font-weight:700; }
-  .bad { color:var(--bad); font-weight:700; }
-  .to_llm { --c:#7b4fd6; } .from_llm { --c:#c0479a; } .tool { --c:#0f8a8a; }
-  .code_check { --c:#b7791f; } .handoff { --c:#2f6fd6; } .state { --c:#4a8c3f; }
-  .human { --c:#d2502b; } .event { --c:#8a93a3; }
-  label.filter { border-left:4px solid var(--c); padding-left:5px; font-size:12px; }
-  .label { font-size:12px; color:var(--soft); margin-top:8px; }
+  #start { padding-inline:30px; justify-content:center; }
+  #status { padding:2px 18px; font-size:13px; color:var(--soft); }
+
+  ol.steps { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:6px 18px 12px; }
+  ol.steps li { flex:1 1 auto; display:flex; align-items:center; gap:8px; font-size:13px; }
+  ol.steps li::before { content:attr(data-sign); width:20px; height:20px; border-radius:50%; background:var(--line);
+                        color:#fff; display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  ol.steps li:not(:last-child)::after { content:""; flex:1; min-width:14px; border-top:2px solid var(--line); }
+  ol.steps li.done::before, ol.steps li.done::after { background:var(--good); border-color:var(--good); }
+  ol.steps li.now { font-weight:700; }
+  ol.steps li.now::before { background:#c68a12; }
+  ol.steps li.fail { color:var(--bad); font-weight:700; }
+  ol.steps li.fail::before { background:var(--bad); }
+
+  .layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; padding:16px 18px 60px; }
+  aside { display:grid; gap:12px; position:sticky; top:calc(var(--head, 180px) + 10px);
+          max-height:calc(100vh - var(--head, 180px) - 20px); overflow-y:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px;
+          scroll-margin-top:calc(var(--head, 180px) + 10px); }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  #ground_a2 { width:100%; background:var(--tan); border-color:var(--tan); }
+
+  .flight { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .flight .head { display:flex; justify-content:space-between; font:700 16px var(--serif); }
+  .pill { display:inline-block; border-radius:6px; padding:1px 8px; background:var(--mint); font-size:12px; font-weight:600; }
+  .pill.warn { background:#f6d9d3; color:var(--bad); }
+  .line { display:grid; grid-template-columns:18px 78px minmax(0,1fr); gap:8px; align-items:center; margin-top:5px; }
+  .line svg { width:15px; height:15px; }
+  s { color:var(--soft); margin-right:6px; }
+  #report { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.5 "Segoe UI", system-ui, sans-serif;
+            max-height:280px; overflow:auto; margin:10px 0 0; }
+
+  .tl-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; }
+  .tl-head p { margin:0 0 0 28px; font:italic 12px var(--serif); color:var(--soft); }
+  #filters { display:flex; flex-wrap:wrap; gap:5px; }
+  label.filter { background:var(--mint); border-radius:7px; padding:3px 8px; font-size:12px; cursor:pointer;
+                 display:flex; gap:4px; align-items:center; }
+  label.filter input { accent-color:var(--green); margin:0; }
+  h3 { font:700 15px var(--serif); display:flex; align-items:center; gap:10px; margin:14px 0 4px; padding:7px 12px;
+       border-radius:8px; background:var(--mint); }
+  h3.tan { background:var(--tan); }
+
+  details.entry { position:relative; padding-left:34px; border-bottom:1px solid var(--line); }
+  details.entry::before { content:""; position:absolute; left:15px; top:0; bottom:0; border-left:2px solid var(--green); }
+  details.entry::after { content:""; position:absolute; left:12px; top:14px; width:8px; height:8px; border-radius:50%;
+                         background:var(--green); }
+  details.entry > summary { list-style:none; cursor:pointer; display:flex; gap:12px; align-items:center; padding:8px 8px 8px 0; }
+  details.entry > summary::-webkit-details-marker { display:none; }
+  details.entry > summary:hover, details.entry[open] > summary { background:#f1eee3; }
+  .num { color:var(--soft); width:32px; flex:none; font-size:12px; }
+  .tag { width:90px; flex:none; text-align:center; border-radius:6px; padding:1px 0; font-size:12px; font-weight:600;
+         background:var(--c); }
+  .title { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .time { color:var(--soft); font-size:12px; }
+  .to_llm { --c:#dbe3f8; } .from_llm { --c:#f4dcd8; } .tool { --c:#e6dcf4; } .code_check { --c:#fbe5ab; }
+  .handoff { --c:#d5e6f6; } .state { --c:#dcebd5; } .human { --c:#fadcc3; } .event { --c:#e5e5e0; }
+
+  .io { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px,1fr)); gap:10px; padding:8px 8px 12px 0; }
+  .panel { min-width:0; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+  .panel > h4 { margin:0; padding:6px 12px; font:700 13px var(--serif); letter-spacing:.04em; background:#e8eefb; }
+  .panel.out > h4 { background:var(--mint); }
+  .panel > div { padding:10px 12px; max-height:380px; overflow:auto; overflow-wrap:anywhere; }
+  .kv { display:grid; grid-template-columns:minmax(90px,max-content) minmax(0,1fr); gap:3px 12px; margin:0; }
+  .kv dt { color:var(--soft); }
+  .kv dd { margin:0; }
+  .item { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-top:6px; }
+  .who { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--soft); margin:10px 0 3px; }
+  .who:first-child { margin-top:0; }
+  .text { white-space:pre-wrap; }
+  .chip { display:inline-block; background:#eeeade; border-radius:6px; padding:0 8px; margin:0 4px 4px 0; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; vertical-align:top; padding:4px 8px 4px 0; border-bottom:1px solid var(--line); }
+  th { color:var(--soft); font-weight:600; }
+  td.good, td.bad { white-space:nowrap; }
+  details.more { margin-top:8px; }
+  details.more summary { cursor:pointer; color:var(--green2); font-weight:600; }
+
+  @media (max-width:900px) {
+    nav { display:none; }
+    .page { margin-left:0; }
+    .top { position:static; }
+    .layout { grid-template-columns:minmax(0,1fr); }
+    aside { position:static; max-height:none; }
+    header .motto { margin-left:0; border:0; padding:0; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Skynet Inspector</h1>
-  <div class="soft">Everything the backend does, in order. Click any line to see the full data. Uses its own temporary database.</div>
+<nav aria-label="Jump to">
+  <button data-go="top" data-icon="home" title="Top" aria-label="Top"></button>
+  <button data-go="timelineCard" data-icon="chart" title="Timeline" aria-label="Timeline"></button>
+  <button data-go="rosterCard" data-icon="data" title="Roster" aria-label="Roster"></button>
+  <button data-go="reportCard" data-icon="doc" title="Dispatcher report" aria-label="Dispatcher report"></button>
+</nav>
 
-  <div class="card">
-    <div class="row">
-      <select id="level" aria-label="Level">
-        <option value="2">Level 2: planner + reviewer + approval</option>
-        <option value="1">Level 1: one agent</option>
-      </select>
-      <select id="brain" aria-label="AI">
-        <option value="scripted">Fake AI (free, instant)</option>
-      </select>
-      <select id="scenario" aria-label="Scenario"></select>
-      <button class="main" id="start">Start run</button>
+<div class="page">
+<div class="top">
+  <header>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.5-1 3.500 1v-1.500L13 19v-5.500z" transform="rotate(90 12 12)"/></svg>
+    <h1>Skynet Inspector</h1>
+    <div class="motto">The AI proposes, code checks, a human approves. Temporary database.</div>
+  </header>
+  <div class="controls">
+    <span class="pick" data-icon="layers"><select id="level" aria-label="Level">
+      <option value="2">Level 2: planner + reviewer + approval</option>
+      <option value="1">Level 1: one agent</option>
+    </select></span>
+    <span class="pick" data-icon="chip"><select id="brain" aria-label="AI">
+      <option value="scripted">Fake AI (free, instant)</option>
+    </select></span>
+    <span class="pick" data-icon="flask"><select id="scenario" aria-label="Test scenario"></select></span>
+    <button class="main" id="start" data-icon="play">Start Run</button>
+  </div>
+  <div id="status" role="status">Not started.</div>
+  <ol class="steps" id="steps" aria-label="Progress"></ol>
+</div>
+
+<div class="layout">
+  <aside>
+    <section class="card">
+      <h2 data-icon="gavel">Dispatcher Decision</h2>
+      <div class="buttons">
+        <button class="main" id="approve" data-icon="check" disabled>Approve</button>
+        <button id="apply" data-icon="play" disabled>Apply</button>
+        <button id="reject" data-icon="cross" disabled>Reject</button>
+        <button id="ground_a2" data-icon="bolt" disabled>Surprise: ground A2</button>
+      </div>
+    </section>
+    <section class="card" id="rosterCard">
+      <h2 data-icon="people">Roster: Before and Now</h2>
+      <div id="roster"><p class="soft">Start a run to see the flights.</p></div>
+    </section>
+    <section class="card" id="bruteCard" hidden>
+      <h2 data-icon="check">Brute-force Check</h2>
+      <div id="brute"></div>
+    </section>
+    <section class="card" id="reportCard" hidden>
+      <h2 data-icon="doc">Dispatcher Report</h2>
+      <pre id="report"></pre>
+    </section>
+  </aside>
+
+  <main class="card" id="timelineCard">
+    <div class="tl-head">
+      <div><h2 data-icon="clock">Timeline</h2><p>Click any line to see its input and output</p></div>
+      <div id="filters"></div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <button id="approve" disabled>Approve</button>
-      <button id="apply" disabled>Apply</button>
-      <button id="reject" disabled>Reject</button>
-      <button id="ground_a2" disabled>Surprise: ground A2</button>
-      <span class="soft" id="status">Not started.</span>
-    </div>
-  </div>
-
-  <div class="card scroll">
-    <h2>Roster right now (changes in bold)</h2>
-    <table><thead><tr><th>Flight</th><th>Time</th><th>Aircraft</th><th>Instructor</th><th>Status</th></tr></thead>
-    <tbody id="roster"></tbody></table>
-  </div>
-
-  <div class="card" id="reportCard" hidden>
-    <h2>Dispatcher report</h2>
-    <pre id="report"></pre>
-  </div>
-
-  <div class="card">
-    <h2>Timeline</h2>
-    <div class="row" id="filters"></div>
-  </div>
-  <div id="timeline"></div>
-</main>
+    <div id="timeline"></div>
+  </main>
+</div>
+</div>
 
 <script>
 "use strict";
 // Model output is untrusted: it is only ever put on the page with textContent.
-const KINDS = { to_llm:"To AI", from_llm:"From AI", tool:"Tool", code_check:"Code check",
-                handoff:"Handoff", state:"Run state", human:"Human", event:"Audit log" };
+// innerHTML is used only for the fixed icon drawings below.
+const ICONS = {
+  home:"M3 11l9-8 9 8M5 10v10h14V10", chart:"M4 20V11M10 20V5M16 20v-7M3 21h18",
+  data:"M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0",
+  doc:"M6 3h9l4 4v14H6zM9 12h7M9 16h7", layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  chip:"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  flask:"M9 3h6M10 3v6l-5 10a1 1 0 001 2h12a1 1 0 001-2L14 9V3M7 16h10", play:"M8 5l11 7-11 7z",
+  check:"M4 12l5 5L20 6", cross:"M6 6l12 12M18 6L6 18", bolt:"M13 2L4 14h7l-1 8 9-12h-7z",
+  gavel:"M14 3l7 7M11 6l7 7M12 9l-9 9 3 3 9-9M13 21h8", clock:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2",
+  people:"M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-7 14-7 14 0M17 11a3 3 0 100-6M18 15c3 .5 4 2.500 4 5",
+  plane:"M3 13l18-8-6 16-3-7z", user:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0",
+  calendar:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
+};
+const KINDS = { to_llm:"To AI", from_llm:"From AI", tool:"Tool", code_check:"Code Check",
+                handoff:"Handoff", state:"Run State", human:"Human", event:"Audit log" };
 const hidden = new Set(["event"]);
-let session = 0, shown = 0, busy = false;
+let session = 0, shown = 0, busy = false, phase = "", drawn = "", bands = 0, count = 0, seen = {},
+    waiting = null, ask = null, draft = null;
 const $ = (id) => document.getElementById(id);
 
 function make(tag, text, cls) {
@@ -103,74 +222,396 @@ function make(tag, text, cls) {
   return node;
 }
 
-function pretty(value) {
-  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
+function icon(name) {
+  const box = make("span");
+  box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  return box.firstChild;
 }
 
-function block(box, label, value) {
-  box.append(make("div", label, "label"), make("pre", pretty(value)));
+// ---- Turning data into plain, readable blocks (no raw code) ----
+
+const words = (key) => {
+  const text = String(key).replace(/_/g, " ").replace(/\bid(s?)\b/g, "ID$1");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+function parse(text) {
+  if (typeof text !== "string") return text;
+  const at = text.search(/[{[]/);
+  if (at < 0) return text;
+  try {
+    const value = JSON.parse(text.slice(at));
+    const before = text.slice(0, at).trim();
+    return before ? { note: before, details: value } : value;
+  } catch (error) { return text; }
 }
 
-function messages(box, list) {
-  for (const m of list) {
-    const calls = (m.tool_calls || []).map(c => c.function.name + " " + c.function.arguments).join("\n");
-    block(box, "role: " + m.role, [m.content, calls].filter(Boolean).join("\n"));
-  }
-}
-
-function folded(box, label, value) {
-  const inner = make("details");
-  inner.append(make("summary", label), make("pre", pretty(value)));
-  box.append(inner);
-}
-
-function entry(e) {
-  const box = make("details", undefined, "entry " + e.kind);
-  box.dataset.kind = e.kind;
-  box.hidden = hidden.has(e.kind);
-  const head = make("summary");
-  head.append(make("span", KINDS[e.kind], "tag"), make("span", `#${e.n} · ${e.seconds}s · `, "soft"),
-              make("span", e.title, e.ok === true ? "good" : e.ok === false ? "bad" : ""));
-  box.append(head);
-  const d = e.data;
-  if (d === null) return box;
-  if (e.kind === "to_llm") {
-    messages(box, d.new_messages);
-    block(box, "tools the AI may use", d.tools_offered.join(", ") || "none");
-    folded(box, "Show the whole conversation sent this time", d.everything_sent);
-    folded(box, "Show the tool definitions sent", d.tool_definitions);
-  } else if (e.kind === "code_check" && d.checks) {
-    const table = make("table");
-    for (const row of d.checks) {
-      const tr = make("tr");
-      const ok = row.problems.length === 0;
-      tr.append(make("td", ok ? "no problem" : "FAILED", ok ? "good" : "bad"),
-                make("td", row.check + (ok ? "" : " — " + row.problems.join("; "))));
-      table.append(tr);
+function plain(value) {
+  if (value === null || value === undefined || value === "") return make("span", "—", "soft");
+  if (typeof value === "boolean") return make("span", value ? "Yes" : "No");
+  if (typeof value === "string") {
+    const read = parse(value);
+    if (read !== value) return plain(read);
+    const time = value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/);
+    if (time) return make("span", `${time[4]} on ${Number(time[3])}/${Number(time[2])}`);
+    if (/^[0-9a-f]{32,}$/.test(value)) {
+      const short = make("span", value.slice(0, 10) + "…", "chip");
+      short.title = value;
+      return short;
     }
-    box.append(table);
-    block(box, "score (deferred, weighted delay, substitutions)", d.score ? d.score.join(", ") : "none, plan is not valid");
-    folded(box, "Show the plan that was checked", d.plan);
-  } else {
-    block(box, "data", d);
+    return make("span", value, "text");
   }
+  if (typeof value !== "object") return make("span", String(value));
+  const box = make("div");
+  if (Array.isArray(value)) {
+    if (!value.length) return make("span", "None", "soft");
+    if (value.every(v => v === null || typeof v !== "object")) {
+      for (const v of value) box.append(make("span", String(v), "chip"));
+      return box;
+    }
+    const flat = value.every(v => v && !Array.isArray(v) && typeof v === "object" &&
+                             Object.values(v).every(x => x === null || typeof x !== "object"));
+    const keys = flat ? [...new Set(value.flatMap(Object.keys))] : [];
+    if (flat && keys.length <= 6) {
+      const table = make("table"), head = make("tr");
+      head.append(...keys.map(k => make("th", words(k))));
+      table.append(head);
+      for (const row of value) {
+        const tr = make("tr");
+        for (const k of keys) { const td = make("td"); td.append(plain(row[k])); tr.append(td); }
+        table.append(tr);
+      }
+      return table;
+    }
+    for (const v of value) { const item = make("div", undefined, "item"); item.append(plain(v)); box.append(item); }
+    return box;
+  }
+  const entries = Object.entries(value);
+  if (!entries.length) return make("span", "Nothing to send", "soft");
+  const list = make("dl", undefined, "kv");
+  for (const [key, v] of entries) {
+    const dd = make("dd");
+    dd.append(plain(v));
+    list.append(make("dt", words(key)), dd);
+  }
+  return list;
+}
+
+function panel(title, ...nodes) {
+  const box = make("section", undefined, "panel" + (title.startsWith("Output") ? " out" : ""));
+  const body = make("div");
+  body.append(...nodes);
+  box.append(make("h4", title), body);
   return box;
 }
 
-function roster(original, flights) {
-  const body = $("roster");
-  body.replaceChildren();
-  const time = (f) => f.start ? f.start.slice(11,16) + "–" + f.end.slice(11,16) : "—";
-  for (const f of flights) {
-    const old = original.find(o => o.id === f.id);
+const who = (text) => make("div", text, "who");
+
+// ---- Short summaries of plans, findings and reviews ----
+
+const clock = (t) => t ? t.slice(11,16) : "—";
+const object = (v) => v !== null && typeof v === "object";
+
+function table(heads, rows) {
+  const node = make("table"), head = make("tr");
+  head.append(...heads.map(h => make("th", h)));
+  node.append(head);
+  for (const row of rows) {
     const tr = make("tr");
-    const cells = [[f.id, f.id], [time(f), time(old)], [f.aircraft_id || "—", old.aircraft_id || "—"],
-                   [f.instructor_id || "—", old.instructor_id || "—"], [f.status, old.status]];
-    for (const [now, before] of cells) {
-      tr.append(make("td", now === before ? now : `${before} → ${now}`, now === before ? "" : "changed"));
-    }
-    body.append(tr);
+    tr.append(...row.map(cell => make("td", String(cell))));
+    node.append(tr);
   }
+  return node;
+}
+
+function planTable(changes) {
+  return table(["Flight", "Time", "Aircraft", "Instructor", "Status"], (changes || []).map(c =>
+    [c.flight_id, c.start ? clock(c.start) + "–" + clock(c.end) : "—", c.aircraft_id || "—", c.instructor_id || "—", c.status]));
+}
+
+function findings(list) {
+  if (!list || !list.length) return [make("div", "✓ No rule is broken", "good")];
+  return list.map(f => make("div",
+    `✕ ${(f.entity_ids || []).join(", ")}: ${f.message || words(String(f.code || f).toLowerCase())}`, "bad"));
+}
+
+function review(r) {
+  const label = { accept:"✓ Accept the plan", revise:"↺ Send the plan back", reject:"✕ Reject the plan" };
+  const out = [];
+  if (r.decision) out.push(who("Decision"), make("div", label[r.decision] || r.decision, r.decision === "accept" ? "good" : "bad"));
+  if (r.issues && r.issues.length) {
+    out.push(who("What to change"), ...r.issues.map(i =>
+      make("div", `${(i.entity_ids || []).join(", ")}: ${i.requested_change}`)));
+  }
+  if (r.validator_findings) out.push(who("Rule check findings"), ...findings(r.validator_findings));
+  if (r.summary) out.push(who("Reason"), make("div", r.summary, "text"));
+  return out;
+}
+
+// Turn anything the AI sends or receives into a few readable lines.
+function friendly(value) {
+  const v = parse(value);
+  if (!object(v)) return [plain(v)];
+  if (v.error) return [make("div", "✕ Refused: " + (v.error.message || v.error.code || v.error), "bad")];
+  if (v.proposal) {                                   // what the reviewer is shown
+    return [who("Plan to review"), planTable(v.proposal.changes), who("Rule check"), ...findings(v.validator_findings)];
+  }
+  if (v.type === "review_request") return [who("Rule check"), ...findings(v.validator_findings)];
+  if (v.decision || v.type === "revision_request") return review(v);
+  if (v.proposal_plan_id) return [make("div", `Send ${v.proposal_plan_id} to review`), who("Reason"), make("div", v.summary || "—")];
+  if (v.option_id && v.summary !== undefined) return [make("div", "Hand in " + v.option_id), make("div", v.summary)];
+  if (v.valid !== undefined) {
+    return [make("div", v.valid ? "✓ The plan passes the rules" : "✕ The plan breaks a rule", v.valid ? "good" : "bad"),
+            ...(v.valid ? [] : findings(v.violations))];
+  }
+  if (v.changes) return [planTable(v.changes)];
+  if (v.snapshot && v.disruption) {                   // read_snapshot
+    const all = v.snapshot;
+    return [make("div", `Aircraft ${v.disruption.aircraft_id} is grounded. Affected: ${v.disruption.affected_flight_ids.join(", ")}`),
+            table(["Flight", "Time", "Aircraft", "Instructor", "Priority"], Object.values(all.flights).map(f =>
+              [f.id, clock(f.start) + "–" + clock(f.end), f.aircraft_id, f.instructor_id, f.priority])),
+            table(["Aircraft", "State", "Can fly"], Object.values(all.aircraft).map(a =>
+              [a.id, a.state, a.modules.join(", ")]))];
+  }
+  if (v.evidence_id && v.status) {                    // read_weather
+    return [make("div", `Weather is ${v.status}, observed ${clock(v.observed_at)}, valid ${clock(v.valid_from)}–${clock(v.valid_to)}`)];
+  }
+  return [plain(v)];
+}
+
+function request(d) {                       // what was sent to the AI
+  const out = [];
+  for (const m of d.new_messages) {
+    if (m.role === "system") {
+      const more = make("details", undefined, "more");
+      more.append(make("summary", "Instructions given to the AI"), make("div", m.content, "text"));
+      out.push(more);
+    } else if (m.role !== "assistant" && m.content) {   // its own earlier reply is already shown above
+      if (m.role === "tool") out.push(who("Result it got back"));
+      else if (!object(parse(m.content))) out.push(who("Request"));
+      out.push(...friendly(m.content));
+    }
+  }
+  return out;
+}
+
+function call(name, args) {
+  const titles = { read_snapshot:"Read the schedule", read_weather:"Read the weather", read_run:"Read this run",
+                   validate_plan:"Check this plan against the rules", submit_proposal:"Send the plan to review",
+                   submit_selection:"Hand in the chosen plan" };
+  const item = make("div", undefined, "item");
+  item.append(make("div", titles[name] || "Use tool: " + words(name), "good"));
+  if (object(args) ? Object.keys(args).length : args) item.append(...friendly(args));
+  return item;
+}
+
+function reply(d) {                         // what the AI sent back
+  if (d === null) return [make("div", "The AI call failed.", "bad")];
+  const out = [];
+  if (d.text) out.push(...friendly(d.text));
+  for (const c of d.tool_calls || []) out.push(call(c.name, c.arguments));
+  if (!out.length) out.push(make("span", "No reply text", "soft"));
+  return out;
+}
+
+function checks(d) {
+  const list = make("table");
+  for (const row of d.checks) {
+    const tr = make("tr"), ok = row.problems.length === 0;
+    tr.append(make("td", ok ? "✓ passed" : "✕ FAILED", ok ? "good" : "bad"),
+              make("td", row.check + (ok ? "" : ": " + row.problems.join("; "))));
+    list.append(tr);
+  }
+  const score = d.score ? `Dropped flights ${d.score[0]} · weighted delay ${d.score[1]} · swaps ${d.score[2]}`
+                        : "No score, the plan is not valid";
+  return [list, who("Score"), make("div", score)];
+}
+
+// One timeline line. Returns the line and the box its panels go in.
+function row(kind, title, ok, seconds) {
+  const box = make("details", undefined, "entry " + kind);
+  box.dataset.kind = kind;
+  box.hidden = hidden.has(kind);
+  const head = make("summary");
+  head.append(make("span", kind === "event" ? "·" : `#${++count}`, "num"), make("span", KINDS[kind], "tag"),
+              make("span", title, "title " + (ok === true ? "good" : ok === false ? "bad" : "")),
+              make("span", `${seconds}s`, "time"));
+  const io = make("div", undefined, "io");
+  box.append(head, io);
+  return { box, io, title: head.children[2] };
+}
+
+function put(line) {
+  if (phase !== drawn) {            // a heading whenever the work moves to a new stage
+    drawn = phase;
+    const [name, drawing] = phase.split("|");
+    const band = make("h3", undefined, bands++ % 2 ? "tan" : "");
+    band.append(icon(drawing), name);
+    $("timeline").append(band);
+  }
+  $("timeline").append(line.box);
+}
+
+function aiTitle(role, d) {
+  const names = (d.tool_calls || []).map(c => c.name);
+  const text = parse(d.text);
+  const said = object(text) ? text : (d.tool_calls || []).map(c => parse(c.arguments)).find(object) || {};
+  if (names.includes("validate_plan")) return `${role}: asks the code to check a plan`;
+  if (said.decision) {
+    return `${role}: ${{ accept:"accepts the plan", revise:"sends the plan back", reject:"rejects the plan" }[said.decision] || said.decision}`;
+  }
+  if (said.proposal_plan_id || names.includes("submit_proposal")) return `${role}: sends the plan to review`;
+  if (names.includes("submit_selection") || said.option_id) return `${role}: hands in its choice`;
+  return names.length ? `${role}: uses ${names.map(words).join(", ")}` : `${role}: replies`;
+}
+
+function show(e) {
+  const d = e.data, ok = e.ok;
+  // Internal progress notes are left out.
+  if (e.title.startsWith("Run is now: running") || e.title.startsWith("Handoff: coordinator to")) return;
+
+  const planner = e.title.startsWith("Sent to planner") || e.title.startsWith("planner AI");
+  if (planner && !draft) {          // the first exchange: one Input line, then one Output line
+    if (e.kind === "to_llm") {
+      const line = row("to_llm", "Planner AI: receives the disruption", null, e.seconds);
+      line.io.append(panel("Input", ...request(d), who("Tools it may use"), plain(d.tools_offered)));
+      put(line);
+      return;
+    }
+    draft = row("from_llm", "Planner AI: reads the data and drafts a plan", null, e.seconds);
+    draft.list = make("div");
+    draft.io.append(panel("Output", draft.list));
+    draft.open = true;
+    put(draft);
+  }
+  if (draft && draft.open) {        // gather everything up to the first plan check
+    if (e.kind === "tool" && e.title.startsWith("Tool result")) {
+      const name = e.title.split(": ")[1];
+      const heading = { read_snapshot:"It read the schedule", read_weather:"It read the weather", read_run:"It read this run" };
+      draft.list.append(who(heading[name] || "It tried: " + words(name)), ...friendly(d));
+      if (d.error) draft.title.className = "title bad";
+      return;
+    }
+    if (e.kind === "from_llm") {
+      if (d === null) { draft.list.append(make("div", e.title, "bad")); draft.title.className = "title bad"; return; }
+      const plan = (d.tool_calls || []).find(c => c.name === "validate_plan");
+      if (plan) {
+        draft.list.append(who("The plan it drafted"), ...friendly(plan.arguments));
+        draft.open = false;
+      }
+      return;
+    }
+    if (e.kind === "to_llm" || e.kind === "tool") return;
+    if (e.kind !== "event") draft.open = false;
+  }
+
+  if (e.kind === "to_llm") { ask = d; return; }       // shown together with the reply
+  if (e.kind === "from_llm") {
+    const role = e.title.startsWith("reviewer") ? "Reviewer AI" : "Planner AI";
+    const line = row("from_llm", d === null ? e.title : aiTitle(role, d), ok, e.seconds);
+    if (ask) line.io.append(panel("Input", ...request(ask)));
+    line.io.append(panel("Output", ...reply(d)));
+    ask = null;
+    put(line);
+    return;
+  }
+
+  const line = row(e.kind, e.title, ok, e.seconds), io = line.io;
+  if (e.kind === "tool" && e.title.startsWith("Server runs")) {
+    const out = panel("Output", make("span", "Waiting…", "soft"));
+    io.append(panel("Input", ...friendly(d.arguments)), out);
+    waiting = out;
+  } else if (e.kind === "tool") {
+    if (waiting) waiting.lastChild.replaceChildren(...friendly(d));
+    io.append(panel("Output", ...friendly(d)));
+  } else if (e.kind === "code_check" && d && d.checks) {
+    io.append(panel("Input: the plan", planTable(d.plan.changes)), panel("Output: the checks", ...checks(d)));
+  } else if (e.kind === "code_check" && d && d.reply !== undefined) {
+    io.append(panel("Input: reviewer's reply", ...friendly(d.reply)),
+              panel("Output", make("div", e.title, e.ok ? "good" : "bad")));
+  } else if (e.kind === "handoff" && d) {
+    io.append(panel("Details", ...friendly(d)));
+  } else {
+    io.append(panel("Details", d === null ? make("div", e.title) : plain(d)));
+  }
+  put(line);
+}
+
+// ---- Timeline, steps, roster ----
+
+// A heading whenever the work moves to a new stage.
+function phaseOf(e) {
+  if (e.n === 1) return "The Disruption|bolt";
+  if (e.title.startsWith("Sent to planner")) return "Planner AI|calendar";
+  if (e.title.startsWith("Sent to reviewer")) return "Reviewer AI|people";
+  if (e.title.includes("final check before")) return "Final Safety Checks|check";
+  if (e.kind === "human") return "Dispatcher: Approve and Apply|gavel";
+  return phase;
+}
+
+function add(e) {
+  phase = phaseOf(e);
+  show(e);
+  if (e.title.startsWith("Rule checker")) seen.check = true;
+  if (e.title.startsWith("Sent to reviewer")) seen.review = true;
+  if (e.title === "approve: done") seen.approved = true;
+  if (e.title === "reject: done") seen.rejected = true;
+  if (e.title.startsWith("Brute force")) brute(e.data);
+}
+
+function brute(d) {
+  const box = $("brute");
+  box.replaceChildren();
+  if (d.checked === false) {
+    box.append(make("p", "Too many combinations to try, so best is not checked.", "soft"));
+  } else {
+    box.append(make("p", d.proposal_is_best ? "The AI's plan is the best one." : "A better plan exists.",
+                    d.proposal_is_best ? "good" : "bad"),
+               make("div", `Tried ${d.combinations.toLocaleString("en-US")} combinations. Informs the dispatcher only.`, "soft"));
+  }
+  $("bruteCard").hidden = false;
+}
+
+function steps(s) {
+  const two = s.level === 2;
+  const names = two ? ["Disruption", "Planner AI", "Rule check", "Reviewer AI", "Human approval", "Apply"]
+                    : ["Disruption", "Planner AI", "Rule check", "Result"];
+  // The step the run is on now; every step before it is finished.
+  let current = seen.check ? 2 : 1;
+  if (two && seen.review) current = 3;
+  if (two && (s.state === "awaiting_approval" || seen.rejected)) current = 4;
+  if (two && seen.approved) current = 5;
+  if (s.state === "applied" || s.state === "completed") current = names.length;
+  const failed = ["failed", "blocked", "stale", "rejected"].includes(s.state);
+  $("steps").replaceChildren(...names.map((name, i) => {
+    const mark = !s.state ? "" : i === current ? (failed ? "fail" : "now") : i < current ? "done" : "";
+    const item = make("li", `${i + 1}. ${name}`, mark);
+    item.dataset.sign = mark === "done" ? "✓" : mark === "fail" ? "✕" : "";
+    return item;
+  }));
+}
+
+function roster(original, flights) {
+  const time = (f) => f.start ? f.start.slice(11,16) + "–" + f.end.slice(11,16) : "—";
+  $("roster").replaceChildren(...flights.map((f) => {
+    const old = original.find(o => o.id === f.id);
+    const card = make("div", undefined, "flight");
+    const head = make("div", undefined, "head");
+    head.append(make("span", f.id),
+                make("span", words(f.status), "pill" + (f.status === "scheduled" ? "" : " warn")));
+    card.append(head);
+    const rows = [["calendar", "Time", time(f), time(old)],
+                  ["plane", "Aircraft", f.aircraft_id || "—", old.aircraft_id || "—"],
+                  ["user", "Instructor", f.instructor_id || "—", old.instructor_id || "—"]];
+    for (const [drawing, label, now, before] of rows) {
+      const line = make("div", undefined, "line"), value = make("span");
+      if (now === before) value.textContent = now;
+      else value.append(make("s", before), make("span", now, "pill"));
+      line.append(icon(drawing), make("span", label), value);
+      card.append(line);
+    }
+    return card;
+  }));
 }
 
 async function poll() {
@@ -180,16 +621,19 @@ async function poll() {
     const s = await (await fetch("/api/state?after=" + shown)).json();
     if (!s.session) return;
     if (s.session !== session) {
-      session = s.session; shown = 0; $("timeline").replaceChildren();
+      session = s.session; shown = 0; phase = ""; drawn = ""; bands = 0; count = 0; seen = {};
+      waiting = null; ask = null; draft = null;
+      $("timeline").replaceChildren(); $("bruteCard").hidden = true;
       return;                       // next poll fetches the new run from the start
     }
-    for (const e of s.entries) $("timeline").append(entry(e));
+    for (const e of s.entries) add(e);
     shown += s.entries.length;
     roster(s.original, s.flights);
-    $("status").textContent = `${s.running ? "Running…" : "Finished."} State: ${s.state || "-"} · scenario clock ${s.clock}`;
+    steps(s);
+    $("status").textContent = `${s.running ? "Running…" : "Finished."} State: ${s.state || "-"} · Scenario clock ${s.clock}`;
     $("start").disabled = s.running;
-    const waiting = !s.running && s.level === 2 && s.state === "awaiting_approval";
-    for (const id of ["approve", "reject", "apply"]) $(id).disabled = !waiting;
+    const ready = !s.running && s.level === 2 && s.state === "awaiting_approval";
+    for (const id of ["approve", "reject", "apply"]) $(id).disabled = !ready;
     $("ground_a2").disabled = s.running;
     $("reportCard").hidden = !s.report;
     $("report").textContent = s.report || "";
@@ -207,27 +651,36 @@ async function post(url, body) {
   else await poll();
 }
 
+for (const node of document.querySelectorAll("[data-icon]")) node.prepend(icon(node.dataset.icon));
+for (const node of document.querySelectorAll("[data-go]")) {
+  node.onclick = () => node.dataset.go === "top" ? window.scrollTo({ top:0, behavior:"smooth" })
+                                                 : $(node.dataset.go).scrollIntoView({ behavior:"smooth" });
+}
 $("start").onclick = () => post("/api/start",
   { level:Number($("level").value), brain:$("brain").value, scenario:$("scenario").value });
 for (const id of ["approve", "apply", "reject", "ground_a2"]) $(id).onclick = () => post("/api/act", { action:id });
 $("brain").onchange = () => { $("scenario").disabled = $("brain").value === "real"; };
 
 for (const [kind, label] of Object.entries(KINDS)) {
-  const wrap = make("label", undefined, "filter " + kind);
+  const wrap = make("label", undefined, "filter");
   const tick = make("input");
   tick.type = "checkbox";
   tick.checked = !hidden.has(kind);
   tick.onchange = () => {
     tick.checked ? hidden.delete(kind) : hidden.add(kind);
-    for (const node of $("timeline").children) node.hidden = hidden.has(node.dataset.kind);
+    for (const node of $("timeline").querySelectorAll(".entry")) node.hidden = hidden.has(node.dataset.kind);
   };
-  wrap.append(tick, " " + label);
+  wrap.append(tick, label);
   $("filters").append(wrap);
 }
 
+const top_ = document.querySelector(".top");
+new ResizeObserver(() => document.documentElement.style.setProperty("--head", top_.offsetHeight + "px")).observe(top_);
+steps({ level:2, state:null });
+
 fetch("/api/options").then(r => r.json()).then(o => {
   for (const [value, label] of Object.entries(o.scenarios)) {
-    const item = make("option", "Fake AI story: " + label);
+    const item = make("option", "Test scenario: " + label);
     item.value = value;
     $("scenario").append(item);
   }
