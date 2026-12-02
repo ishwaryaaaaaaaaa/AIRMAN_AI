@@ -739,10 +739,13 @@ def create_app(directory: Path | None = None) -> FastAPI:
 
 
 def main() -> None:
+    import sys
+
     import uvicorn
 
-    print("Open http://127.0.0.1:8765  (Ctrl+C to stop)")
-    uvicorn.run(create_app(), host="127.0.0.1", port=8765, log_level="warning")
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765  # e.g. ... inspector 8791
+    print(f"Open http://127.0.0.1:{port}  (Ctrl+C to stop)")
+    uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":
