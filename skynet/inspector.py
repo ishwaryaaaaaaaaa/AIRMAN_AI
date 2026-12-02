@@ -21,6 +21,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from skynet import (
     approval,
+    cases,
     coordinator,
     db,
     evaluate,
@@ -33,8 +34,8 @@ from skynet import (
     tools,
 )
 from skynet.clock import ScenarioClock
-from skynet.llm import ScriptedModel, load_env_file, model_from_env
-from skynet.models import PlanInput
+from skynet.llm import ModelReply, ScriptedModel, load_env_file, model_from_env
+from skynet.models import FlightChange, PlanInput
 
 SCOPE = evaluate.SCOPE
 PAGE = Path(__file__).with_name("inspector.html")
@@ -315,11 +316,92 @@ def _plan_call(conn, *changes):
     return evaluate.tool("validate_plan", plan.model_dump_json())
 
 
-def scripted_models(conn, level: int, scenario: str):
-    """Fake AI replies written in advance, so every path can be shown for free."""
-    good = _plan_call(conn, evaluate.F1, evaluate.F2)
-    bad = _plan_call(conn, evaluate.GROUNDED_F1, evaluate.F2)
-    poorer = _plan_call(conn, evaluate.F1, evaluate.F2_LATER)
+def _review(decision: str, *entity_ids: str):
+    """Scripted reviewer that cites the weather evidence it was actually sent
+    (a situation may have raised its version, so it is not always WX-1@1)."""
+    plain = evaluate.review(decision, *entity_ids)
+
+    def reply(messages):
+        text = plain(messages).text
+        body = json.loads(text)
+        request = json.loads(messages[1]["content"])
+        refs = [r for r in request["proposal"].get("evidence_refs", []) if r.startswith("WX-")]
+        if refs:
+            body["evidence_refs"] = refs[:1]
+        return ModelReply(text=json.dumps(body))
+
+    return reply
+
+
+class _Setter:
+    """Lets a case's data change run against the inspector's own database."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def set(self, kind, key, **fields):
+        return store.update_record(self.conn, SCOPE, kind, key, **fields)
+
+
+_SOLVED: dict[str, dict] = {}
+_SOLVE_LOCK = threading.Lock()
+
+
+def solve(case: str) -> dict:
+    """Answer key for a situation, found by trying every combination (cached)."""
+    with _SOLVE_LOCK:
+        if case in _SOLVED:
+            return _SOLVED[case]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+        env = evaluate.Env(Path(directory))
+        cases.CASES[case][1](env)
+        disruption = store.read_disruption(env.conn, SCOPE, "D1")
+        found = optimality.all_valid_plans(
+            snapshot=env.roster(),
+            policy=store.read_policy(env.conn),
+            weather=store.read_weather(env.conn, SCOPE),
+            affected=disruption.affected_flight_ids,
+            now=env.clock.now(),
+        )
+        affected = list(disruption.affected_flight_ids)
+        env.conn.close()
+    if found:
+        best, plan = found[0]
+        poorer = next((p for o, p in found if o > best), None)
+        key = {
+            "best": list(best),
+            "blocked": best[0] == len(affected),
+            "plan": cases.describe([c.model_dump(mode="json") for c in plan.changes]),
+        }
+    else:
+        plan = poorer = None
+        key = {"best": None, "blocked": True, "plan": "no plan can be valid"}
+    solved = {"key": key, "best": plan, "poorer": poorer, "affected": affected}
+    with _SOLVE_LOCK:
+        _SOLVED[case] = solved
+    return solved
+
+
+def scripted_models(conn, level: int, scenario: str, solved: dict):
+    """Fake AI replies written in advance, so every path can be shown for free.
+
+    The "good" plan is the brute-force best for the chosen situation, so every
+    situation has a correct scripted answer."""
+    best = solved["best"]
+    best_changes = (
+        best.changes
+        if best
+        else tuple(
+            FlightChange(flight_id=f, status="deferred", reason="no capacity")
+            for f in solved["affected"]
+        )
+    )
+    good = _plan_call(conn, *best_changes)
+    bad = _plan_call(
+        conn,
+        *[evaluate.GROUNDED_F1 if c.flight_id == "F1" else c for c in best_changes],
+    )
+    poorer = _plan_call(conn, *(solved["poorer"] or best).changes) if best else good
     attempts = {
         "good": [good],
         "mistake": [bad, good],
@@ -337,26 +419,29 @@ def scripted_models(conn, level: int, scenario: str):
             good,
             evaluate.submit("plan-2"),
         ]
-        reviewer = [evaluate.review("revise", "F1"), evaluate.review("accept")]
+        reviewer = [_review("revise", "F1"), _review("accept")]
     else:
         planner = [evaluate.read(), *attempts, evaluate.submit("plan-1")]
-        reviewer = [evaluate.review("accept")]
+        reviewer = [_review("accept")]
     return ScriptedModel(planner), ScriptedModel(reviewer)
 
 
 class Session:
     """One run on a fresh temporary database."""
 
-    def __init__(self, directory: Path, number: int):
+    def __init__(self, directory: Path, number: int, case: str = "base"):
         self.path = directory / f"inspect-{number}.db"
         self.clock = ScenarioClock()
         self.log = Log()
         self.running = True
         self.run_id: str | None = None
         self.proposal: dict | None = None
+        self.case = case
+        self.verdict: str | None = None
         conn = db.connect(self.path)
         try:
             store.seed(conn)
+            cases.CASES[case][1](_Setter(conn))  # the situation's data change
             self.original = self.flights(conn)
         finally:
             conn.close()
@@ -366,6 +451,7 @@ class Session:
         return [f.model_dump(mode="json") for f in snapshot.flights.values()]
 
     def work(self, level: int, brain: str, scenario: str, model):
+        solved = solve(self.case)  # before recording, so its checks stay out of the log
         conn = db.connect(self.path)
         try:
             with recording(self.log):
@@ -385,8 +471,10 @@ class Session:
                     f"Dispatcher starts a Level {level} run for disruption D1",
                     disruption.model_dump(mode="json"),
                 )
+                story = cases.CASES[self.case][0]
+                self.log.add("state", f"Situation: {story}")
                 if brain == "scripted":
-                    planner, reviewer = scripted_models(conn, level, scenario)
+                    planner, reviewer = scripted_models(conn, level, scenario, solved)
                 else:
                     planner, reviewer = model, None
                 sent: dict = {}
@@ -400,11 +488,20 @@ class Session:
                     else None,
                     clock=self.clock,
                 )
+            self.judge(conn)
         except Exception as error:
             self.log.add("state", f"Inspector error: {type(error).__name__}", ok=False)
         finally:
             conn.close()
             self.running = False
+
+    def judge(self, conn) -> None:
+        """Compare the outcome with the brute-force answer for this situation."""
+        trace = runs.get_run(conn, SCOPE, self.run_id) | proposals.history(
+            conn, self.run_id
+        )
+        self.verdict, _, _ = cases.verdict(solve(self.case)["key"], trace)
+        self.log.add("state", f"Verdict against the answer key: {self.verdict}")
 
     def act(self, action: str) -> None:
         """The dispatcher's buttons, and one outside change."""
@@ -474,6 +571,12 @@ class Session:
                 "original": self.original,
                 "flights": self.flights(conn),
                 "report": text,
+                "case": {
+                    "id": self.case,
+                    "story": cases.CASES[self.case][0],
+                    **solve(self.case)["key"],
+                    "verdict": self.verdict,
+                },
             }
         finally:
             conn.close()
@@ -483,6 +586,7 @@ class StartRequest(BaseModel):
     level: int = 2
     brain: str = "scripted"
     scenario: str = "good"
+    case: str = "base"
 
 
 class ActRequest(BaseModel):
@@ -497,7 +601,11 @@ def create_app(directory: Path | None = None) -> FastAPI:
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )
+    threading.Thread(
+        target=lambda: [solve(name) for name in cases.CASES], daemon=True
+    ).start()  # warm the answer keys so the first click is quick
     held: dict = {"session": None, "number": 0}
+    board: dict = {"running": False, "rows": []}
     lock = threading.Lock()
 
     def own_page(marker: str | None):
@@ -512,12 +620,20 @@ def create_app(directory: Path | None = None) -> FastAPI:
     @app.get("/api/options")
     def options():
         model = model_from_env()
-        return {"scenarios": SCENARIOS, "real_model": model.name if model else None}
+        return {
+            "scenarios": SCENARIOS,
+            "cases": {name: story for name, (story, _) in cases.CASES.items()},
+            "real_model": model.name if model else None,
+        }
 
     @app.post("/api/start")
     def start(request: StartRequest, x_inspector: str | None = Header(None)):
         own_page(x_inspector)
-        if request.level not in (1, 2) or request.scenario not in SCENARIOS:
+        if (
+            request.level not in (1, 2)
+            or request.scenario not in SCENARIOS
+            or request.case not in cases.CASES
+        ):
             raise HTTPException(422, "unknown level or scenario")
         model = None
         if request.brain == "real":
@@ -530,7 +646,9 @@ def create_app(directory: Path | None = None) -> FastAPI:
             if held["session"] and held["session"].running:
                 raise HTTPException(409, "a run is still going")
             held["number"] += 1
-            session = held["session"] = Session(directory, held["number"])
+            session = held["session"] = Session(
+                directory, held["number"], request.case
+            )
         threading.Thread(
             target=session.work,
             args=(request.level, request.brain, request.scenario, model),
@@ -549,6 +667,66 @@ def create_app(directory: Path | None = None) -> FastAPI:
         with lock:
             session.act(request.action)
         return {"ok": True}
+
+    @app.post("/api/runall")
+    def runall(request: StartRequest, x_inspector: str | None = Header(None)):
+        """Run every situation one after another and fill the board."""
+        own_page(x_inspector)
+        if request.level not in (1, 2) or request.scenario not in SCENARIOS:
+            raise HTTPException(422, "unknown level or scenario")
+        model = None
+        if request.brain == "real":
+            model = model_from_env()
+            if model is None:
+                raise HTTPException(409, "no real model configured in .env")
+        elif request.brain != "scripted":
+            raise HTTPException(422, "unknown brain")
+        with lock:
+            if held["session"] and held["session"].running:
+                raise HTTPException(409, "a run is still going")
+            if board["running"]:
+                raise HTTPException(409, "the board is already running")
+            board.update(
+                running=True,
+                rows=[
+                    {"case": n, "story": c[0], "state": "waiting"}
+                    for n, c in cases.CASES.items()
+                ],
+            )
+        threading.Thread(
+            target=run_board, args=(request, model), daemon=True
+        ).start()
+        return {"ok": True}
+
+    def run_board(request: StartRequest, model) -> None:
+        try:
+            for index, row in enumerate(board["rows"]):
+                if index and request.brain == "real":
+                    time.sleep(30)  # free tiers limit requests per minute
+                row["state"] = "running"
+                with lock:
+                    held["number"] += 1
+                    session = held["session"] = Session(
+                        directory, held["number"], row["case"]
+                    )
+                session.work(request.level, request.brain, request.scenario, model)
+                conn = db.connect(session.path)
+                try:
+                    run = runs.get_run(conn, SCOPE, session.run_id)
+                finally:
+                    conn.close()
+                row.update(
+                    state=run["state"] if run else "error",
+                    reason=run["reason_code"] if run else None,
+                    verdict=session.verdict,
+                    best=solve(row["case"])["key"]["plan"],
+                )
+        finally:
+            board["running"] = False
+
+    @app.get("/api/board")
+    def get_board():
+        return board
 
     @app.get("/api/state")
     def state(after: int = 0):

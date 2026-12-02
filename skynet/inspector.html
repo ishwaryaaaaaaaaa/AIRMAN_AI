@@ -150,6 +150,7 @@
     <span class="pick" data-icon="chip"><select id="brain" aria-label="AI">
       <option value="scripted">Fake AI (free, instant)</option>
     </select></span>
+    <span class="pick" data-icon="data"><select id="case" aria-label="Situation"></select></span>
     <span class="pick" data-icon="flask"><select id="scenario" aria-label="Test scenario"></select></span>
     <button class="main" id="start" data-icon="play">Start Run</button>
   </div>
@@ -168,9 +169,19 @@
         <button id="ground_a2" data-icon="bolt" disabled>Surprise: ground A2</button>
       </div>
     </section>
+    <section class="card" id="caseCard">
+      <h2 data-icon="data">Situation</h2>
+      <div id="situation"><p class="soft">Pick a situation and start a run.</p></div>
+    </section>
     <section class="card" id="rosterCard">
       <h2 data-icon="people">Roster: Before and Now</h2>
       <div id="roster"><p class="soft">Start a run to see the flights.</p></div>
+    </section>
+    <section class="card" id="boardCard">
+      <h2 data-icon="check">All Situations</h2>
+      <div class="buttons"><button class="main" id="runall" data-icon="play">Run all 14</button></div>
+      <p class="soft" id="boardNote">Uses the level, AI and test scenario chosen above. Click a row to load it.</p>
+      <div id="board"></div>
     </section>
     <section class="card" id="bruteCard" hidden>
       <h2 data-icon="check">Brute-force Check</h2>
@@ -572,6 +583,46 @@ function brute(d) {
   $("bruteCard").hidden = false;
 }
 
+function situation(c, running) {
+  if (!c) return;
+  const box = $("situation");
+  box.replaceChildren(make("p", c.story, "good"));
+  const best = make("div", undefined, "soft");
+  best.textContent = c.blocked ? "Correct answer: no recovery is possible, so block." : "Best possible: " + c.plan;
+  box.append(best);
+  if (c.best) box.append(make("div", "Score " + JSON.stringify(c.best).replace(/,/g, ", "), "soft"));
+  if (c.verdict) {
+    const ok = c.verdict === "BEST" || c.verdict.startsWith("CORRECT");
+    box.append(make("p", "Result: " + c.verdict, ok ? "good" : "bad"));
+  } else if (running) box.append(make("p", "Running…", "soft"));
+}
+
+let boardTimer = null;
+async function pollBoard() {
+  clearTimeout(boardTimer);
+  const b = await (await fetch("/api/board")).json();
+  const rows = b.rows || [];
+  $("runall").disabled = b.running;
+  if (rows.length) {
+    const table = make("table");
+    for (const r of rows) {
+      const tr = make("tr");
+      tr.style.cursor = "pointer";
+      tr.title = r.story;
+      tr.onclick = () => { $("case").value = r.case; };
+      const done = r.verdict !== undefined;
+      const ok = done && (r.verdict === "BEST" || r.verdict.startsWith("CORRECT"));
+      const mark = r.state === "waiting" ? "…" : r.state === "running" ? "▶" : done ? (ok ? "✓" : "✕") : r.state;
+      tr.append(make("td", mark, done ? (ok ? "good" : "bad") : "soft"), make("td", r.case));
+      tr.append(make("td", done ? r.verdict.replace("DID NOT FINISH: ", "No finish: ") : r.state, done ? (ok ? "good" : "bad") : "soft"));
+      table.append(tr);
+    }
+    const good = rows.filter(r => r.verdict === "BEST" || (r.verdict || "").startsWith("CORRECT")).length;
+    $("board").replaceChildren(table, make("p", `${good} of ${rows.length} correct` + (b.running ? " so far" : ""), "soft"));
+  }
+  if (b.running) boardTimer = setTimeout(pollBoard, 1500);
+}
+
 function steps(s) {
   const two = s.level === 2;
   const names = two ? ["Disruption", "Planner AI", "Rule check", "Reviewer AI", "Human approval", "Apply"]
@@ -629,6 +680,7 @@ async function poll() {
     for (const e of s.entries) add(e);
     shown += s.entries.length;
     roster(s.original, s.flights);
+    situation(s.case, s.running);
     steps(s);
     $("status").textContent = `${s.running ? "Running…" : "Finished."} State: ${s.state || "-"} · Scenario clock ${s.clock}`;
     $("start").disabled = s.running;
@@ -657,7 +709,11 @@ for (const node of document.querySelectorAll("[data-go]")) {
                                                  : $(node.dataset.go).scrollIntoView({ behavior:"smooth" });
 }
 $("start").onclick = () => post("/api/start",
-  { level:Number($("level").value), brain:$("brain").value, scenario:$("scenario").value });
+  { level:Number($("level").value), brain:$("brain").value, scenario:$("scenario").value, case:$("case").value });
+$("runall").onclick = async () => {
+  await post("/api/runall", { level:Number($("level").value), brain:$("brain").value, scenario:$("scenario").value });
+  pollBoard();
+};
 for (const id of ["approve", "apply", "reject", "ground_a2"]) $(id).onclick = () => post("/api/act", { action:id });
 $("brain").onchange = () => { $("scenario").disabled = $("brain").value === "real"; };
 
@@ -679,6 +735,11 @@ new ResizeObserver(() => document.documentElement.style.setProperty("--head", to
 steps({ level:2, state:null });
 
 fetch("/api/options").then(r => r.json()).then(o => {
+  for (const [value, story] of Object.entries(o.cases)) {
+    const item = make("option", "Situation: " + value + " — " + story);
+    item.value = value;
+    $("case").append(item);
+  }
   for (const [value, label] of Object.entries(o.scenarios)) {
     const item = make("option", "Test scenario: " + label);
     item.value = value;
@@ -692,6 +753,7 @@ fetch("/api/options").then(r => r.json()).then(o => {
 });
 setInterval(poll, 800);
 poll();
+pollBoard();
 </script>
 </body>
 </html>
